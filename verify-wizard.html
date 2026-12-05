@@ -141,6 +141,12 @@ nav a.navlink, nav a.signout { white-space:nowrap; }
     nav ul li { flex-shrink:0; }
 }
 .dispute-link:hover { color:var(--primary); }
+
+/* Welcome screen: two stacked choices, each with a one-line hint */
+.welcome-choices { display:flex; flex-direction:column; align-items:stretch; max-width:340px; margin:1.75rem auto 0; }
+.welcome-choices .btn { width:100%; font-size:1rem; padding:0.9rem 1.2rem; }
+.choice-hint { font-family:'Lato',sans-serif; font-size:0.85rem; color:var(--text-medium); text-align:center; line-height:1.4; margin:0.45rem 0 1.1rem; }
+.welcome-choices .choice-hint:last-child { margin-bottom:0; }
 </style>
 <script src="config.js"></script>
 <script src="session.js"></script>
@@ -178,13 +184,15 @@ nav a.navlink, nav a.signout { white-space:nowrap; }
     <div class="wizard-panel active" id="panel-welcome">
         <div class="welcome-icon"><img src="council-logo.png" alt="St. Luke Knights of Columbus, Council 14895" onerror="this.parentElement.style.display='none'"></div>
         <h1>Welcome, <span id="welcomeName"></span></h1>
-        <p class="sub">Thank you for your service as a Knight. We're taking a minute to make sure our records are accurate for every member.</p>
-        <p class="sub" id="firstVisitNote" style="margin-top:0.75rem; font-weight:700; display:none;">Since this is your first visit to the new Member Center, let's start by checking your information. It takes about two minutes.</p>
-        <p class="sub" style="margin-top:0.75rem; font-size:0.82rem;">Not you? <a href="landing.html" style="color:inherit;">Sign in with your own email</a> before continuing.</p>
-        <div class="wizard-actions" style="margin-top:1.75rem;">
-            <button class="btn btn-ghost" onclick="openChanged()">My circumstances<br>have changed</button>
-            <button class="btn btn-primary" onclick="goTo('purpose')">Get Started</button>
+        <p class="sub">Please take 2 minutes to verify your dues status and contact info.</p>
+        <p class="sub" id="firstVisitNote" style="margin-top:0.75rem; font-weight:700; display:none;">Since this is your first visit to the new Member Center, let's start here.</p>
+        <div class="welcome-choices">
+            <button class="btn btn-primary" onclick="goTo('purpose')">Verify My Info</button>
+            <p class="choice-hint">Check your dues, address, phone and email</p>
+            <button class="btn btn-ghost" onclick="openChanged()">Change My Membership</button>
+            <p class="choice-hint">Changed parishes, want to leave the Knights, or something else</p>
         </div>
+        <p class="sub" style="margin-top:1.25rem; font-size:0.82rem;">Not you? <a href="landing.html" style="color:inherit;">Sign in with your own email.</a></p>
     </div>
 
     <!-- Step 1b: Dues purpose — shown to everyone -->
