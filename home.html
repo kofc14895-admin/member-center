@@ -410,7 +410,7 @@ nav a.navlink, nav a.signout { white-space:nowrap; }
     </div>
 
     <div class="circumstances-link">
-        <a href="verify-wizard.html?path=changed" class="preserve-member">Change my membership.</a>
+        <a href="verify-wizard.html?path=changed" class="preserve-member">Change my membership</a>
     </div>
 
     <div class="help-block" id="helpBlock">
@@ -851,6 +851,7 @@ async function annFetchNextEvent() {
     if (rows.length < 2) return null;
     const heads = rows[0].map(h => h.trim());
     const iAct = heads.indexOf('Activity'), iDate = heads.indexOf('Date');
+    const iStat = heads.indexOf('Status');   // Hidden and Archived activities are not announced; blank means Published
     const iLink = heads.findIndex(h => h.toLowerCase().replace(/[^a-z]/g, '') === 'signuplink');
     if (iAct === -1 || iDate === -1) return null;
     const today = annToday(), limit = new Date(today); limit.setDate(limit.getDate() + ANN_NEXT_EVENT_DAYS);
@@ -858,6 +859,7 @@ async function annFetchNextEvent() {
     rows.slice(1).forEach(r => {
         const name = (r[iAct] || '').trim(), day = annParseDay(r[iDate]);
         if (!name || !day || day < today || day > limit) return;
+        if (iStat !== -1 && /^(hidden|archived)$/i.test((r[iStat] || '').trim())) return;
         if (!best || day < best.day) best = { name, day, link: iLink === -1 ? '' : annCleanLink(r[iLink]) };
     });
     return best;
@@ -1034,7 +1036,7 @@ const SHEET_ID = KOC_CONFIG.sheetId;
 const SHEET_GID = KOC_CONFIG.gids.membership; // St Luke KOC Membership DB tab
 const ASSUMPTIONS_GID = KOC_CONFIG.gids.assumptions; // Assumptions tab
 const TIER_MESSAGES_GID = KOC_CONFIG.gids.tierMessages; // Tier Messages tab
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${SHEET_GID}`;
 const GVIZ_ASSUMPTIONS_URL = `https://docs.google.com/spreadsheets/d/${KOC_CONFIG.assumptionsSheetId}/gviz/tq?tqx=out:json&gid=${ASSUMPTIONS_GID}`;
 const GVIZ_TIER_MESSAGES_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${TIER_MESSAGES_GID}`;
 const VERIFY_ENDPOINT_URL = KOC_CONFIG.endpoint;
@@ -1122,11 +1124,7 @@ function formatGvizDate(v) {
 }
 
 async function fetchLiveMember(memberNumber) {
-    const res = await fetch(GVIZ_URL);
-    const text = await res.text();
-    const match = text.match(/setResponse\(([\s\S]*)\);?\s*$/);
-    if (!match) throw new Error('Unexpected sheet response');
-    const json = JSON.parse(match[1]);
+    const json = await MemberList.read();   // checked: row 1 is the header, the list looks complete
     const cols = json.table.cols.map(c => (c.label || '').trim().replace(/[\u2018\u2019]/g, "'"));
     const idx = (label) => cols.indexOf(label);
     const cell = (row, label) => {
@@ -1220,7 +1218,13 @@ async function tryLiveLogin() {
     if (note) note.textContent = 'Loading your live record\u2026';
     try {
         const live = await fetchLiveMember(memberNumber);
-        if (live && startsWithWizard(live)) { window.location.replace('verify-wizard.html?first=1'); return; }
+        if (live && startsWithWizard(live)) {
+            // Count the login first: the redirect leaves this page and the member may never come back to it. The wait is a
+            // ceiling (LOGIN_WAIT_BEFORE_REDIRECT_MS); a slow server never holds the member up longer than that.
+            await recordLoginOncePerSession(memberNumber, LOGIN_WAIT_BEFORE_REDIRECT_MS);
+            window.location.replace('verify-wizard.html?first=1');
+            return;
+        }
         if (live) {
             try { applyMember(live); } catch(applyErr) { console.error('applyMember error:', applyErr); }
             showMainContent();
@@ -1229,38 +1233,35 @@ async function tryLiveLogin() {
         } else if (owner) {
             if (note) note.textContent = 'Could not find member #' + memberNumber + ' in the live sheet \u2014 showing snapshot data below instead.';
         } else {
-            showNotLoggedIn();
+            MemberList.showProblem('notfound');
         }
     } catch (e) {
         if (owner) {
             if (note) note.textContent = 'Could not reach the live sheet \u2014 showing snapshot data below instead.';
+            console.error(e);
         } else {
-            showNotLoggedIn();
+            MemberList.showProblem('unreachable', e);
         }
     }
 }
 
-/**
- * Records one login per browser tab session, not per page load — refreshing
- * Home or navigating back to it within the same visit won't inflate the
- * count. Fire-and-forget: failures here are silent since this is an
- * engagement metric, not something that should ever block the page.
- */
-function recordLoginOncePerSession(memberNumber) {
-    const flagKey = 'loginRecorded_' + memberNumber;
-    if (sessionStorage.getItem(flagKey)) return;
-    sessionStorage.setItem(flagKey, '1');
+const LOGIN_WAIT_BEFORE_REDIRECT_MS = 1500;   // the most we wait for the login to be recorded before sending a member to the wizard
 
-    const params = { 'action': 'recordLogin', 'memberNumber': memberNumber };
-    apiPost(params).catch(() => {}); // silent — non-critical
+/**
+ * Records one login per browser tab session (see LoginLog in session.js), not per page load. Never throws and never blocks:
+ * normal sign-ins don't wait at all; the wizard redirect waits at most LOGIN_WAIT_BEFORE_REDIRECT_MS. The request is sent with
+ * keepalive so leaving the page cannot cancel it.
+ */
+function recordLoginOncePerSession(memberNumber, waitMs) {
+    return LoginLog.record(memberNumber, () => apiPost({ 'action': 'recordLogin', 'memberNumber': memberNumber }, { keepalive: true }), waitMs);
 }
 
-async function apiPost(params) {
-    const res = await fetch(VERIFY_ENDPOINT_URL, {
+async function apiPost(params, opts) {
+    const res = await fetch(VERIFY_ENDPOINT_URL, Object.assign({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.assign({ token: Session.token() }, params))
-    });
+    }, opts || {}));
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return await res.json();
 }
@@ -1277,11 +1278,7 @@ let PHOTO_PENDING = null;   // chosen but not yet saved
 const noZeros = n => String(n == null ? '' : n).trim().replace(/^0+/, '');
 const isB64 = v => typeof v === 'string' && /^\/9j\/[A-Za-z0-9+\/]+={0,2}$/.test(v);
 const photoSrc = b64 => 'data:image/jpeg;base64,' + b64;
-function initialsOf(name) {
-    const p = String(name || '').replace(/[^A-Za-z .'-]/g, '').split(/\s+/).filter(Boolean);
-    if (!p.length) return '?';
-    return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-}
+function initialsOf(name) { return mcInitials(name); }   // shared in session.js: skips Jr, III, Dr and the like
 function avatarHtml(name, photo, size) {
     return isB64(photo)
         ? `<img class="mc-avatar" style="--s:${size}px" src="${photoSrc(photo)}" alt="">`

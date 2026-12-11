@@ -204,7 +204,7 @@ City, State ZIP</div>
 const SHEET_ID = KOC_CONFIG.sheetId;
 const SHEET_GID = KOC_CONFIG.gids.membership; // St Luke KOC Membership DB tab
 const ASSUMPTIONS_GID = KOC_CONFIG.gids.assumptions; // Assumptions tab
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${SHEET_GID}`;
 const GVIZ_ASSUMPTIONS_URL = `https://docs.google.com/spreadsheets/d/${KOC_CONFIG.assumptionsSheetId}/gviz/tq?tqx=out:json&gid=${ASSUMPTIONS_GID}`;
 
 function fullName(m) { return [m.firstName, m.lastName].filter(Boolean).join(' ') + (m.suffix ? ' ' + m.suffix : ''); }
@@ -278,11 +278,7 @@ async function browseAs(num) {
 }
 
 async function fetchLiveMember(memberNumber) {
-    const res = await fetch(GVIZ_URL);
-    const text = await res.text();
-    const match = text.match(/setResponse\(([\s\S]*)\);?\s*$/);
-    if (!match) throw new Error('Unexpected sheet response');
-    const json = JSON.parse(match[1]);
+    const json = await MemberList.read();   // checked: row 1 is the header, the list looks complete
     const cols = json.table.cols.map(c => (c.label || '').trim());
     const idx = (label) => cols.indexOf(label);
     const cell = (row, label) => {
@@ -384,13 +380,14 @@ async function tryLiveLogin() {
         } else if (owner) {
             if (note) note.textContent = 'Could not find member #' + memberNumber + ' in the live sheet \u2014 showing snapshot data below instead.';
         } else {
-            showNotLoggedIn();
+            MemberList.showProblem('notfound');
         }
     } catch (e) {
         if (owner) {
             if (note) note.textContent = 'Could not reach the live sheet \u2014 showing snapshot data below instead.';
+            console.error(e);
         } else {
-            showNotLoggedIn();
+            MemberList.showProblem('unreachable', e);
         }
     }
 }

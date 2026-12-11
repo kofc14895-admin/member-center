@@ -415,10 +415,7 @@ const DB_GID = KOC_CONFIG.gids.membership;
 
 /* ── Live data fetch ── */
 async function fetchLiveMember(memberNumber) {
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${DB_GID}`;
-    const res = await fetch(url);
-    const text = await res.text();
-    const json = JSON.parse(text.match(/setResponse\(([\s\S]*)\);?\s*$/)[1]);
+    const json = await MemberList.read();   // checked: row 1 is the header, the list looks complete
     const cols = json.table.cols.map(c => (c.label || '').trim().replace(/[\u2018\u2019]/g, "'"));
     const idx = label => cols.indexOf(label);
     const cell = (row, label) => { const c = row.c[idx(label)]; return c ? (c.v !== null && c.v !== undefined ? c.v : '') : ''; };
@@ -585,7 +582,7 @@ function contactChanged() {
     if (btn) btn.textContent = changed ? 'Save & Continue' : 'Data is Correct';
 }
 
-let enteredFromProfile = false; // true when opened from the Profile page's "My circumstances have changed" link
+let enteredFromProfile = false; // true when opened from the Profile page's "Change my membership" link
 
 const CIRC_PANELS = ['#panel-changed', '#panel-moved', '#panel-stepback', '#panel-withdraw', '#panel-other'];
 
@@ -1041,8 +1038,7 @@ async function init() {
             showResult(true); // true = came from payment
         }
     } catch (e) {
-        document.getElementById('panel-welcome').querySelector('h1').textContent = 'Could not load your profile';
-        document.getElementById('panel-welcome').querySelector('.sub').textContent = 'Please try refreshing the page. If the problem persists, contact a data administrator.';
+        MemberList.showProblem(e && e.message === 'Member not found' ? 'notfound' : 'unreachable', e);
     }
 }
 
