@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Member reports — St. Luke Knights of Columbus Member Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Lora:wght@400;500;600&family=Lato:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary:#1E3A8A; --primary-light:#2563EB; --secondary:#C5A572; --secondary-light:#D4B583; --accent:#B91C1C;
+    --light-bg:#F9FAFB; --text-dark:#1F2937; --text-medium:#6B7280; --shadow:rgba(30,58,138,0.15);
+    --green:#15803D; --green-bg:#F0FDF4; --amber:#B45309; --amber-bg:#FFFBEB; --red-bg:#FEF2F2;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { max-width:100%; overflow-x:hidden; }
+body { font-family:'Lora',serif; color:var(--text-dark); background:var(--light-bg); min-height:100vh; }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--primary-light); outline-offset:2px; }
+.brandbar { background:white; box-shadow:0 2px 4px rgba(0,0,0,0.1); border-bottom:3px solid var(--primary); padding:0.9rem 0; }
+.brandbar .inner { max-width:760px; margin:0 auto; padding:0 1.5rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+.logo { font-family:'Crimson Pro',serif; color:var(--primary); line-height:1.2; text-decoration:none; }
+.logo-main { display:block; font-size:1.05rem; font-weight:700; }
+.logo-sub { display:block; font-size:0.72rem; font-family:'Lato',sans-serif; color:var(--text-medium); }
+.back { font-family:'Lato',sans-serif; font-size:0.9rem; color:var(--primary); font-weight:600; }
+.page { max-width:760px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+@media (max-width:640px){ .page { padding:1.4rem 1rem 2.5rem; } }
+h1 { font-family:'Crimson Pro',serif; font-size:1.9rem; color:var(--primary); }
+.sub { font-family:'Lato',sans-serif; color:var(--text-medium); margin-top:0.4rem; line-height:1.5; }
+.card { background:white; border-radius:16px; padding:1.5rem; box-shadow:0 4px 15px var(--shadow); margin-top:1.5rem; }
+.card h2 { font-family:'Crimson Pro',serif; font-size:1.4rem; color:var(--primary); margin-bottom:0.6rem; }
+label.fl { font-family:'Lato',sans-serif; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-medium); display:block; margin:1rem 0 0.35rem; }
+textarea, input[type=text], input[type=url], input[type=date], select { width:100%; font-family:'Lora',serif; font-size:1rem; padding:0.65rem 0.8rem; border:1.5px solid #D1D5DB; border-radius:10px; background:#fff; }
+textarea { min-height:110px; resize:vertical; line-height:1.45; }
+.hint { font-family:'Lato',sans-serif; font-size:0.82rem; color:var(--text-medium); margin-top:0.3rem; line-height:1.4; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+@media (max-width:520px){ .row2 { grid-template-columns:1fr; } }
+.check { display:flex; gap:0.7rem; align-items:flex-start; margin-top:1rem; font-family:'Lato',sans-serif; font-size:0.95rem; line-height:1.4; cursor:pointer; }
+.check input { width:22px; height:22px; margin-top:0.05rem; accent-color:var(--primary); flex-shrink:0; }
+.btn { padding:0.8rem 1.4rem; min-height:44px; border-radius:50px; border:none; cursor:pointer; background:var(--secondary); color:white; font-family:'Lato',sans-serif; font-weight:700; font-size:1rem; }
+.btn:hover { background:var(--secondary-light); }
+.btn:disabled { opacity:0.6; cursor:default; }
+.btn.ghost { background:#fff; color:var(--primary); border:1.5px solid var(--primary); }
+.btn.danger { background:var(--accent); }
+.btn.small { padding:0.5rem 1rem; min-height:40px; font-size:0.9rem; }
+.actions { display:flex; gap:0.7rem; flex-wrap:wrap; margin-top:1.2rem; align-items:center; }
+.msg { margin-top:1rem; padding:0.85rem 1rem; border-radius:10px; font-family:'Lato',sans-serif; font-size:0.95rem; line-height:1.45; }
+.msg.ok { background:var(--green-bg); color:#166534; }
+.msg.bad { background:var(--red-bg); color:#991B1B; }
+.msg.info { background:#EFF6FF; color:#1E3A8A; }
+.dup { margin-top:1rem; padding:0.85rem 1rem; border-radius:10px; background:var(--amber-bg); font-family:'Lato',sans-serif; line-height:1.45; }
+.filters { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.8rem; }
+.filters button { font-family:'Lato',sans-serif; font-size:0.9rem; font-weight:600; padding:0.5rem 0.9rem; min-height:40px; border-radius:50px; border:1.5px solid #D1D5DB; background:#fff; cursor:pointer; color:var(--text-dark); }
+.filters button[aria-pressed=true] { border-color:var(--primary); background:#EFF6FF; color:var(--primary); }
+.item { padding:1rem 0; border-top:1px solid #E5E7EB; }
+.item .m { font-family:'Lora',serif; line-height:1.45; }
+.chips { display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem; }
+.chip { font-family:'Lato',sans-serif; font-size:0.78rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:50px; background:#E5E7EB; color:#374151; }
+.chip.live { background:#DCFCE7; color:#166534; }
+.chip.soon { background:#DBEAFE; color:#1E40AF; }
+.chip.public { background:#FEF3C7; color:#92400E; }
+.chip.bad { background:#FEE2E2; color:#991B1B; }
+.item .buttons { display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.7rem; }
+.empty { font-family:'Lato',sans-serif; color:var(--text-medium); padding:0.8rem 0; }
+
+.pick { display:block; width:100%; text-align:left; font-family:'Lora',serif; font-size:1.05rem; padding:0.9rem 1rem; min-height:52px; margin-top:0.5rem; border:1.5px solid #D1D5DB; border-radius:12px; background:#fff; cursor:pointer; color:var(--text-dark); }
+.pick:hover { border-color:var(--primary); background:#EFF6FF; }
+.pick small { font-family:'Lato',sans-serif; color:var(--text-medium); }
+.avatar { width:160px; height:160px; border-radius:50%; object-fit:cover; display:block; margin:1rem auto; background:#E5E7EB; }
+input[type=range] { width:100%; accent-color:var(--primary); height:32px; }
+.bigfile { display:block; width:100%; text-align:center; padding:1rem; border:2px dashed var(--primary); border-radius:14px; color:var(--primary); font-family:'Lato',sans-serif; font-weight:700; cursor:pointer; margin-top:0.8rem; }
+.bigfile input { display:none; }
+
+.cols { list-style:none; margin-top:0.5rem; }
+.cols li { display:flex; align-items:center; gap:0.4rem; padding:0.35rem 0; border-top:1px solid #E5E7EB; font-family:'Lato',sans-serif; }
+.cols li span.n { flex:1; word-break:break-word; }
+.cols button { min-width:44px; min-height:44px; border:1.5px solid #D1D5DB; background:#fff; border-radius:10px; font-size:1.05rem; cursor:pointer; color:var(--primary); }
+.cols button:disabled { opacity:0.35; cursor:default; }
+.grid-wrap { overflow:auto; max-height:70vh; border:1px solid #E5E7EB; border-radius:10px; margin-top:0.8rem; }
+table.grid { border-collapse:collapse; font-family:'Lato',sans-serif; font-size:0.9rem; min-width:100%; }
+table.grid th, table.grid td { padding:0.45rem 0.7rem; border-bottom:1px solid #E5E7EB; text-align:left; white-space:nowrap; }
+table.grid thead th { background:#EFF6FF; color:var(--primary); position:sticky; top:0; }
+table.grid tbody tr:nth-child(even) { background:#F9FAFB; }
+.filt { border:1px solid #E5E7EB; border-radius:12px; padding:0.6rem 0.9rem 0.9rem; margin-top:0.8rem; }
+.filt legend { font-family:'Lato',sans-serif; font-weight:700; color:var(--primary); padding:0 0.4rem; }
+.filt .check { margin-top:0.55rem; }
+.sep { height:1px; background:#E5E7EB; margin:1.2rem 0; }
+</style>
+<script src="config.js"></script>
+<script src="session.js"></script>
+<script src="report-files.js"></script>
+</head>
+<body>
+<div class="brandbar"><div class="inner">
+    <a href="home.html" class="logo"><span class="logo-main">ST. LUKE KNIGHTS OF COLUMBUS</span><span class="logo-sub">Member Center &middot; Council 14895</span></a>
+    <a class="back" href="admin.html">&larr; Admin tools</a>
+</div></div>
+
+<div class="page">
+    <h1>Member reports</h1>
+    <p class="sub">These reports contain members' personal information. Keep downloaded files private, and delete them when you are done. Every report you run is noted in the Change Log (who, which report, how many members, never the information itself).</p>
+    <div id="setupMsg" class="msg" hidden></div>
+
+    <div class="card" id="detailCard">
+        <h2>Member detail report</h2>
+        <p class="hint">One row for each member. Pick a report template. The template sets the columns and their order.</p>
+
+        <label class="fl" for="template">Report template</label>
+        <select id="template"></select>
+        <div id="noTemplates" class="empty" hidden>No report templates have been made yet. A template manager sets them up under &ldquo;Report templates&rdquo; in the Admin tools.</div>
+
+        <div id="tplBody">
+            <label class="fl">Columns in this report</label>
+            <ol class="cols" id="colList"></ol>
+            <div class="hint" id="sortNote"></div>
+
+            <div id="filtersCard">
+                <label class="fl">Include only these members (optional)</label>
+                <div class="hint">These start as the template set them. Change them if you need to. Nothing ticked in a group means everyone. A member must match every group that has something ticked.</div>
+                <div id="filtersBox"></div>
+                <div class="actions"><button class="btn ghost small" id="resetFilters" type="button">Back to the template&rsquo;s choices</button><button class="btn ghost small" id="clearFilters" type="button">Clear the filters</button></div>
+            </div>
+            <label class="check" id="activeRow" hidden><input type="checkbox" id="activeOnly" checked> <span>Active members only</span></label>
+
+            <div class="sep"></div>
+            <label class="fl">Download the report as</label>
+            <div class="actions" style="margin-top:0">
+                <button class="btn" data-fmt="xlsx" type="button">Excel</button>
+                <button class="btn" data-fmt="csv" type="button">CSV</button>
+                <button class="btn" data-fmt="pdf" id="pdfBtn" type="button">PDF</button>
+            </div>
+            <div class="hint" id="pdfHint">A PDF is offered only when the whole report fits across one landscape page. Use Excel or CSV for wide reports.</div>
+            <div id="runMsg" class="msg" hidden></div>
+        </div>
+    </div>
+
+    <div class="card" id="summaryCard">
+        <h2>Membership summary report</h2>
+        <p class="hint">What a summary tab in the membership file shows right now. It shows here on the screen, and you can save it as a PDF.</p>
+        <div id="summaryNone" class="empty" hidden>No summary reports are set up yet. The Data Administrator adds the tab names on the Assumptions tab, in a row called &ldquo;Summary report tabs&rdquo;.</div>
+        <div id="summaryBox">
+            <label class="fl" for="tab">Which summary?</label>
+            <select id="tab"></select>
+            <div class="actions"><button class="btn" id="showSummary" type="button">Show it</button></div>
+        </div>
+        <div id="summaryMsg" class="msg" hidden></div>
+        <div id="summaryOut" hidden>
+            <div class="grid-wrap"><table class="grid"><thead id="sHead"></thead><tbody id="sBody"></tbody></table></div>
+            <div class="actions"><button class="btn" id="summaryPdf" type="button">Save as PDF</button></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let FILTERS = [], HAS_META = false, picked = {}, templates = [], summary = null, CAN_RUN = false;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function say(box, text, kind) { box.hidden = false; box.className = 'msg ' + (kind || 'info'); box.textContent = text; }
+function stamp() { const d = new Date(); return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); }
+
+async function post(params) {
+    const s = Session.read();
+    const res = await fetch(KOC_CONFIG.endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ token: Session.token(), actor: s ? s.memberNumber : '', memberName: s ? s.firstName : '' }, params))
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+}
+function explain(r) {
+    if (r && r.error === 'not_allowed') return "You don't have permission to run member reports. Ask the Data Administrator to give you access.";
+    if (r && r.error === 'not_signed_in') return 'Your sign-in has expired. Please sign in again.';
+    if (r && r.error === 'maintenance') return r.message || 'The Member Center is being updated. Please try again later.';
+    return (r && (r.message || r.error)) || 'Something went wrong. Please try again.';
+}
+
+/* ---- the chosen template ---- */
+function current() { return templates.find(t => t.name === $('template').value) || null; }
+function drawTemplates() {
+    const sel = $('template'); sel.textContent = '';
+    templates.forEach(t => { const o = el('option', null, t.name); o.value = t.name; sel.appendChild(o); });
+    const none = templates.length === 0;
+    sel.hidden = none; document.querySelector('label[for=template]').hidden = none; $('noTemplates').hidden = !none; $('tplBody').hidden = none;
+    if (!none) showTemplate();
+}
+function showTemplate() {
+    const t = current(); if (!t) return;
+    const ol = $('colList'); ol.textContent = '';
+    t.columns.forEach(c => ol.appendChild(el('li', null, c)));
+    $('sortNote').textContent = t.sortBy ? 'Sorted by ' + t.sortBy + '.' : 'Sorted by last name.';
+    const fits = ReportFiles.pdfFits(t.columns, []);   // the column names alone must fit; the real data is checked again when the report is made
+    $('pdfBtn').hidden = !fits;
+    $('pdfHint').textContent = fits ? 'A PDF is made only if the whole report fits across one landscape page. Otherwise use Excel or CSV.' : 'This template has too many columns for a PDF page. Download it as Excel or CSV.';
+    resetFilters(); $('runMsg').hidden = true;
+}
+$('template').addEventListener('change', showTemplate);
+
+/* ---- filters: the choices are the values that really appear in the membership data ---- */
+function drawFilters() {
+    const box = $('filtersBox'); box.textContent = '';
+    FILTERS.forEach(f => {
+        const fs = el('fieldset', 'filt'); fs.appendChild(el('legend', null, f.column));
+        if (!f.values.length) fs.appendChild(el('div', 'hint', 'No values yet.'));
+        f.values.forEach(v => {
+            const lab = el('label', 'check'); const cb = document.createElement('input'); cb.type = 'checkbox';
+            cb.checked = !!(picked[f.column] && picked[f.column].has(v));
+            cb.addEventListener('change', () => { const set = (picked[f.column] = picked[f.column] || new Set()); cb.checked ? set.add(v) : set.delete(v); });
+            lab.appendChild(cb); lab.appendChild(el('span', null, v === '' ? '(blank)' : v)); fs.appendChild(lab);
+        });
+        box.appendChild(fs);
+    });
+}
+/* A template's own choices; an older template with none saved starts on active members. */
+function resetFilters() {
+    const t = current(); picked = {};
+    if (t && t.filters) Object.keys(t.filters).forEach(c => { picked[c] = new Set(t.filters[c]); });
+    else FILTERS.forEach(f => { if (/status/i.test(f.column)) { const act = f.values.filter(v => v.toLowerCase() === 'active'); if (act.length) picked[f.column] = new Set(act); } });
+    drawFilters();
+}
+function filtersToSend() {
+    const out = {};
+    Object.keys(picked).forEach(c => { if (picked[c].size) out[c] = Array.from(picked[c]); });
+    return out;
+}
+$('resetFilters').addEventListener('click', resetFilters);
+$('clearFilters').addEventListener('click', () => { picked = {}; drawFilters(); });
+
+/* ---- the detail report ---- */
+document.querySelectorAll('[data-fmt]').forEach(btn => btn.addEventListener('click', async () => {
+    const t = current();
+    if (!t) { say($('runMsg'), 'Please choose a report template.', 'bad'); return; }
+    const fmt = btn.getAttribute('data-fmt');
+    document.querySelectorAll('[data-fmt]').forEach(b => { b.disabled = true; });
+    say($('runMsg'), 'Preparing the report…', 'info');
+    try {
+        const r = await post(Object.assign({ action: 'runDetailReport', template: t.name }, HAS_META ? { filters: JSON.stringify(filtersToSend()) } : { activeOnly: $('activeOnly').checked }));
+        if (!r.success) { say($('runMsg'), explain(r), 'bad'); return; }
+        if (fmt === 'pdf' && !ReportFiles.pdfFits(r.columns, r.rows)) { say($('runMsg'), 'This report is too wide for one PDF page without cutting text. Please download it as Excel or CSV.', 'bad'); return; }
+        const title = r.template || 'Member Detail Report';
+        const sub = 'St. Luke Knights of Columbus Council 14895 - ' + stamp() + ' - ' + r.count + ' members' + (HAS_META ? (Object.keys(filtersToSend()).length ? ' (filtered)' : '') : ($('activeOnly').checked ? ' (active)' : ''));
+        const bytes = fmt === 'xlsx' ? ReportFiles.xlsx(r.columns, r.rows, 'Member Detail') : fmt === 'csv' ? ReportFiles.csv(r.columns, r.rows) : ReportFiles.pdf(title, r.columns, r.rows, { subtitle: sub });
+        ReportFiles.download(ReportFiles.fileName(title, fmt), bytes, fmt);
+        say($('runMsg'), 'Your ' + (fmt === 'xlsx' ? 'Excel' : fmt.toUpperCase()) + ' file is ready (' + r.count + ' members). Check your downloads.', 'ok');
+    } catch (e) { say($('runMsg'), "We couldn't make the report. Please check your connection and try again.", 'bad'); }
+    finally { document.querySelectorAll('[data-fmt]').forEach(b => { b.disabled = false; }); }
+}));
+
+/* ---- the summary report ---- */
+$('showSummary').addEventListener('click', async () => {
+    const tab = $('tab').value; if (!tab) return;
+    const b = $('showSummary'); b.disabled = true; say($('summaryMsg'), 'Loading…', 'info'); $('summaryOut').hidden = true;
+    try {
+        const r = await post({ action: 'runSummaryReport', tab: tab });
+        if (!r.success) { say($('summaryMsg'), explain(r), 'bad'); return; }
+        summary = r;
+        const head = $('sHead'), body = $('sBody'); head.textContent = ''; body.textContent = '';
+        const hr = el('tr'); r.rows[0].forEach(v => hr.appendChild(el('th', null, v))); head.appendChild(hr);
+        r.rows.slice(1).forEach(row => { const tr = el('tr'); row.forEach(v => tr.appendChild(el('td', null, v))); body.appendChild(tr); });
+        $('summaryOut').hidden = false;
+        say($('summaryMsg'), r.truncated ? 'This summary is very large, so only the first part is shown.' : 'This is what the “' + tab + '” tab shows right now.', r.truncated ? 'info' : 'ok');
+    } catch (e) { say($('summaryMsg'), "We couldn't load the summary. Please try again.", 'bad'); }
+    finally { b.disabled = false; }
+});
+$('summaryPdf').addEventListener('click', () => {
+    if (!summary) return;
+    const head = summary.rows[0], rows = summary.rows.slice(1);
+    const bytes = ReportFiles.pdf(summary.tab, head, rows, { subtitle: 'St. Luke Knights of Columbus Council 14895 - ' + stamp() });
+    ReportFiles.download(ReportFiles.fileName(summary.tab, 'pdf'), bytes, 'pdf');
+});
+
+async function start() {
+    try {
+        const r = await post({ action: 'reportSetup' });
+        if (r && r.error === 'not_signed_in') { window.location.href = 'landing.html'; return; }
+        if (!r || !r.success) { say($('setupMsg'), explain(r), 'bad'); $('detailCard').hidden = true; $('summaryCard').hidden = true; return; }
+        if (!r.canRun) { say($('setupMsg'), explain({ error: 'not_allowed' }), 'bad'); $('detailCard').hidden = true; $('summaryCard').hidden = true; return; }
+        templates = r.templates || []; FILTERS = r.filters || []; HAS_META = !!r.metadata;
+        $('filtersCard').hidden = !HAS_META || !FILTERS.length; $('activeRow').hidden = HAS_META;
+        drawTemplates();
+        const tabs = r.summaryTabs || [];
+        $('summaryNone').hidden = tabs.length > 0; $('summaryBox').hidden = !tabs.length;
+        tabs.forEach(t => { const o = el('option', null, t); o.value = t; $('tab').appendChild(o); });
+    } catch (e) { say($('setupMsg'), 'We couldn’t load this page. Please check your connection and reload.', 'bad'); $('detailCard').hidden = true; $('summaryCard').hidden = true; }
+}
+window.addEventListener('DOMContentLoaded', () => {
+    if (!Session.read()) { window.location.href = 'landing.html'; return; }
+    start();
+});
+</script>
+</body>
+</html>

@@ -213,6 +213,7 @@ nav a.navlink, nav a.signout { white-space:nowrap; }
         <button class="theme-btn" data-theme="Family" onclick="filterTheme('Family')"><span class="icon">&#128110;</span> Family</button>
         <button class="theme-btn" data-theme="Community" onclick="filterTheme('Community')"><span class="icon">&#129309;</span> Community</button>
         <button class="theme-btn" data-theme="Life" onclick="filterTheme('Life')"><span class="icon">&#10084;</span> Life</button>
+        <button class="theme-btn" data-theme="Council" onclick="filterTheme('Council')"><span class="icon">&#9961;</span> Council</button>
     </div>
 
     <div class="month-select-row">
@@ -261,7 +262,7 @@ function cleanSignupUrl(raw) {
 }
 const attrEsc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const THEME_ICON = { Faith: '&#9767;', Family: '&#128110;', Community: '&#129309;', Life: '&#10084;' };
+const THEME_ICON = { Faith: '&#9767;', Family: '&#128110;', Community: '&#129309;', Life: '&#10084;', Council: '&#9961;' };
 
 /* Minimal CSV parser that handles quoted fields with embedded commas/quotes */
 function parseCSV(text) {
@@ -304,7 +305,8 @@ async function loadEvents() {
             leader: (r[idx('Leader')] || '').trim(),
             type: (r[idx('Type')] || '').trim(),
             signup: signupCol === -1 ? '' : cleanSignupUrl(r[signupCol]),
-        })).filter(e => e.activity);
+            status: (r[idx('Status')] || '').trim().toLowerCase(),   // blank means Published
+        })).filter(e => e.activity && e.status !== 'hidden' && e.status !== 'archived');
 
         MONTH_ORDER = [...new Set(EVENTS.map(e => e.month))];
         const monthYears = computeMonthYears(EVENTS, MONTH_ORDER);

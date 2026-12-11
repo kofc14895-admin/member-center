@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Profile photos — St. Luke Knights of Columbus Member Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Lora:wght@400;500;600&family=Lato:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary:#1E3A8A; --primary-light:#2563EB; --secondary:#C5A572; --secondary-light:#D4B583; --accent:#B91C1C;
+    --light-bg:#F9FAFB; --text-dark:#1F2937; --text-medium:#6B7280; --shadow:rgba(30,58,138,0.15);
+    --green:#15803D; --green-bg:#F0FDF4; --amber:#B45309; --amber-bg:#FFFBEB; --red-bg:#FEF2F2;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { max-width:100%; overflow-x:hidden; }
+body { font-family:'Lora',serif; color:var(--text-dark); background:var(--light-bg); min-height:100vh; }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--primary-light); outline-offset:2px; }
+.brandbar { background:white; box-shadow:0 2px 4px rgba(0,0,0,0.1); border-bottom:3px solid var(--primary); padding:0.9rem 0; }
+.brandbar .inner { max-width:760px; margin:0 auto; padding:0 1.5rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+.logo { font-family:'Crimson Pro',serif; color:var(--primary); line-height:1.2; text-decoration:none; }
+.logo-main { display:block; font-size:1.05rem; font-weight:700; }
+.logo-sub { display:block; font-size:0.72rem; font-family:'Lato',sans-serif; color:var(--text-medium); }
+.back { font-family:'Lato',sans-serif; font-size:0.9rem; color:var(--primary); font-weight:600; }
+.page { max-width:760px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+@media (max-width:640px){ .page { padding:1.4rem 1rem 2.5rem; } }
+h1 { font-family:'Crimson Pro',serif; font-size:1.9rem; color:var(--primary); }
+.sub { font-family:'Lato',sans-serif; color:var(--text-medium); margin-top:0.4rem; line-height:1.5; }
+.card { background:white; border-radius:16px; padding:1.5rem; box-shadow:0 4px 15px var(--shadow); margin-top:1.5rem; }
+.card h2 { font-family:'Crimson Pro',serif; font-size:1.4rem; color:var(--primary); margin-bottom:0.6rem; }
+label.fl { font-family:'Lato',sans-serif; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-medium); display:block; margin:1rem 0 0.35rem; }
+textarea, input[type=text], input[type=url], input[type=date], select { width:100%; font-family:'Lora',serif; font-size:1rem; padding:0.65rem 0.8rem; border:1.5px solid #D1D5DB; border-radius:10px; background:#fff; }
+textarea { min-height:110px; resize:vertical; line-height:1.45; }
+.hint { font-family:'Lato',sans-serif; font-size:0.82rem; color:var(--text-medium); margin-top:0.3rem; line-height:1.4; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+@media (max-width:520px){ .row2 { grid-template-columns:1fr; } }
+.check { display:flex; gap:0.7rem; align-items:flex-start; margin-top:1rem; font-family:'Lato',sans-serif; font-size:0.95rem; line-height:1.4; cursor:pointer; }
+.check input { width:22px; height:22px; margin-top:0.05rem; accent-color:var(--primary); flex-shrink:0; }
+.btn { padding:0.8rem 1.4rem; min-height:44px; border-radius:50px; border:none; cursor:pointer; background:var(--secondary); color:white; font-family:'Lato',sans-serif; font-weight:700; font-size:1rem; }
+.btn:hover { background:var(--secondary-light); }
+.btn:disabled { opacity:0.6; cursor:default; }
+.btn.ghost { background:#fff; color:var(--primary); border:1.5px solid var(--primary); }
+.btn.danger { background:var(--accent); }
+.btn.small { padding:0.5rem 1rem; min-height:40px; font-size:0.9rem; }
+.actions { display:flex; gap:0.7rem; flex-wrap:wrap; margin-top:1.2rem; align-items:center; }
+.msg { margin-top:1rem; padding:0.85rem 1rem; border-radius:10px; font-family:'Lato',sans-serif; font-size:0.95rem; line-height:1.45; }
+.msg.ok { background:var(--green-bg); color:#166534; }
+.msg.bad { background:var(--red-bg); color:#991B1B; }
+.msg.info { background:#EFF6FF; color:#1E3A8A; }
+.dup { margin-top:1rem; padding:0.85rem 1rem; border-radius:10px; background:var(--amber-bg); font-family:'Lato',sans-serif; line-height:1.45; }
+.filters { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.8rem; }
+.filters button { font-family:'Lato',sans-serif; font-size:0.9rem; font-weight:600; padding:0.5rem 0.9rem; min-height:40px; border-radius:50px; border:1.5px solid #D1D5DB; background:#fff; cursor:pointer; color:var(--text-dark); }
+.filters button[aria-pressed=true] { border-color:var(--primary); background:#EFF6FF; color:var(--primary); }
+.item { padding:1rem 0; border-top:1px solid #E5E7EB; }
+.item .m { font-family:'Lora',serif; line-height:1.45; }
+.chips { display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem; }
+.chip { font-family:'Lato',sans-serif; font-size:0.78rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:50px; background:#E5E7EB; color:#374151; }
+.chip.live { background:#DCFCE7; color:#166534; }
+.chip.soon { background:#DBEAFE; color:#1E40AF; }
+.chip.public { background:#FEF3C7; color:#92400E; }
+.chip.bad { background:#FEE2E2; color:#991B1B; }
+.item .buttons { display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.7rem; }
+.empty { font-family:'Lato',sans-serif; color:var(--text-medium); padding:0.8rem 0; }
+
+.pick { display:block; width:100%; text-align:left; font-family:'Lora',serif; font-size:1.05rem; padding:0.9rem 1rem; min-height:52px; margin-top:0.5rem; border:1.5px solid #D1D5DB; border-radius:12px; background:#fff; cursor:pointer; color:var(--text-dark); }
+.pick:hover { border-color:var(--primary); background:#EFF6FF; }
+.pick small { font-family:'Lato',sans-serif; color:var(--text-medium); }
+.avatar { width:160px; height:160px; border-radius:50%; object-fit:cover; display:block; margin:1rem auto; background:#E5E7EB; }
+input[type=range] { width:100%; accent-color:var(--primary); height:32px; }
+.bigfile { display:block; width:100%; text-align:center; padding:1rem; border:2px dashed var(--primary); border-radius:14px; color:var(--primary); font-family:'Lato',sans-serif; font-weight:700; cursor:pointer; margin-top:0.8rem; }
+.bigfile input { display:none; }
+</style>
+<script src="config.js"></script>
+<script src="session.js"></script>
+</head>
+<body>
+<div class="brandbar"><div class="inner">
+    <a href="home.html" class="logo"><span class="logo-main">ST. LUKE KNIGHTS OF COLUMBUS</span><span class="logo-sub">Member Center &middot; Council 14895</span></a>
+    <a class="back" href="admin.html">&larr; Admin tools</a>
+</div></div>
+
+<div class="page">
+    <h1>Profile photos</h1>
+    <p class="sub">Add a profile photo for a member who has none. Use only a photo the member has given you or agreed to. Other members of the council will see it on his Profile and in the Groups directory. A photo that is already there is not changed from this page.</p>
+
+    <div class="card" id="stepPick">
+        <h2>1. Choose the member</h2>
+        <label class="fl" for="search">Find by name</label>
+        <input type="text" id="search" autocomplete="off" placeholder="Start typing a name">
+        <div id="count" class="hint"></div>
+        <div id="list"><div class="empty">Loading&hellip;</div></div>
+        <div id="listMsg" class="msg" hidden></div>
+    </div>
+
+    <div class="card" id="stepPhoto" hidden>
+        <h2 id="photoTitle">2. Choose the photo</h2>
+        <p class="hint" id="photoWho"></p>
+        <label class="bigfile" for="file"><span>Choose a photo</span><input type="file" id="file" accept="image/*"></label>
+        <label class="bigfile" for="cam"><span>Take a photo now</span><input type="file" id="cam" accept="image/*" capture="user"></label>
+        <div id="framing" hidden>
+            <img id="preview" class="avatar" alt="Preview of the photo as members will see it">
+            <label class="fl" for="zoom">Zoom in</label><input type="range" id="zoom" min="0" max="100" value="0">
+            <div id="xRow"><label class="fl" for="px">Move left or right</label><input type="range" id="px" min="0" max="100" value="50"></div>
+            <div id="yRow"><label class="fl" for="py">Move up or down</label><input type="range" id="py" min="0" max="100" value="20"></div>
+            <div class="actions">
+                <button class="btn" id="saveBtn" type="button">Save this photo</button>
+                <button class="btn ghost" id="backBtn" type="button">Choose someone else</button>
+            </div>
+        </div>
+        <div id="photoMsg" class="msg" hidden></div>
+    </div>
+
+    <div class="card" id="stepDone" hidden>
+        <h2 id="doneTitle">Photo saved</h2>
+        <img id="donePhoto" class="avatar" alt="">
+        <div class="actions"><button class="btn" id="againBtn" type="button">Add another member's photo</button></div>
+    </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PHOTO_W = 160;
+let members = [], chosen = null, img = null, pending = null;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function say(box, text, kind) { box.hidden = false; box.className = 'msg ' + (kind || 'info'); box.textContent = text; }
+const isB64 = v => typeof v === 'string' && /^\/9j\/[A-Za-z0-9+\/]+={0,2}$/.test(v);
+
+async function post(params) {
+    const s = Session.read();
+    const res = await fetch(KOC_CONFIG.endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ token: Session.token(), actor: s ? s.memberNumber : '', memberName: s ? s.firstName : '' }, params))
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+}
+function explain(r) {
+    if (r && r.error === 'not_allowed') return "You don't have permission to add profile photos. Ask the Data Administrator to give you access.";
+    if (r && r.error === 'not_signed_in') return 'Your sign-in has expired. Please sign in again.';
+    if (r && r.error === 'maintenance') return r.message || 'The Member Center is being updated. Please try again later.';
+    return (r && (r.message || r.error)) || 'Something went wrong. Please try again.';
+}
+
+function drawList() {
+    const q = $('search').value.trim().toLowerCase();
+    const shown = members.filter(m => !q || m.name.toLowerCase().indexOf(q) !== -1);
+    const box = $('list'); box.textContent = '';
+    $('count').textContent = members.length ? (q ? shown.length + ' of ' + members.length + ' members without a photo.' : members.length + ' members have no photo yet.') : '';
+    if (!members.length) { box.appendChild(el('div', 'empty', 'Every active member already has a photo.')); return; }
+    if (!shown.length) { box.appendChild(el('div', 'empty', 'No one with that name. Try fewer letters.')); return; }
+    shown.slice(0, 60).forEach(m => {
+        const b = el('button', 'pick'); b.type = 'button';
+        b.appendChild(document.createTextNode(m.name + ' ')); b.appendChild(el('small', null, '#' + m.number));
+        b.addEventListener('click', () => choose(m));
+        box.appendChild(b);
+    });
+    if (shown.length > 60) box.appendChild(el('div', 'hint', 'Showing the first 60. Type more of the name to narrow the list.'));
+}
+$('search').addEventListener('input', drawList);
+
+function choose(m) {
+    chosen = m; img = null; pending = null;
+    $('photoWho').textContent = 'Adding a photo for ' + m.name + ' (#' + m.number + ').';
+    $('framing').hidden = true; $('photoMsg').hidden = true;
+    $('stepPick').hidden = true; $('stepPhoto').hidden = false; $('stepDone').hidden = true;
+    window.scrollTo(0, 0);
+}
+$('backBtn').addEventListener('click', () => { $('stepPhoto').hidden = true; $('stepPick').hidden = false; chosen = null; });
+
+function loadImageFile(file) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file); const i = new Image();
+        i.onload = () => { URL.revokeObjectURL(url); resolve(i); };
+        i.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+        i.src = url;
+    });
+}
+function backdropColour(im) {
+    try {
+        const c = document.createElement('canvas'); c.width = c.height = 16;
+        const g = c.getContext('2d'); g.drawImage(im, 0, 0, 16, 16);
+        const a = g.getImageData(0, 0, 1, 1).data, b = g.getImageData(15, 0, 1, 1).data;
+        return 'rgb(' + Math.round((a[0] + b[0]) / 2) + ',' + Math.round((a[1] + b[1]) / 2) + ',' + Math.round((a[2] + b[2]) / 2) + ')';
+    } catch (e) { return '#fff'; }
+}
+/* The whole photo is shown by default (tight portraits are not trimmed); the sliders zoom in and move it. */
+function framePhoto(im, zoom, px, py) {
+    const w = im.naturalWidth, h = im.naturalHeight;
+    if (!w || !h) throw new Error('empty');
+    const contain = PHOTO_W / Math.max(w, h), cover = PHOTO_W / Math.min(w, h);
+    const scale = contain + (cover - contain) * zoom;
+    const dw = w * scale, dh = h * scale;
+    const ox = dw <= PHOTO_W ? (PHOTO_W - dw) / 2 : (PHOTO_W - dw) * px;
+    const oy = dh <= PHOTO_W ? (PHOTO_W - dh) / 2 : (PHOTO_W - dh) * py;
+    const c = document.createElement('canvas'); c.width = c.height = PHOTO_W;
+    const g = c.getContext('2d'); g.fillStyle = backdropColour(im); g.fillRect(0, 0, PHOTO_W, PHOTO_W);
+    g.imageSmoothingQuality = 'high'; g.drawImage(im, ox, oy, dw, dh);
+    for (const q of [0.8, 0.65, 0.5]) {
+        const b64 = c.toDataURL('image/jpeg', q).replace(/^data:image\/jpeg;base64,/, '');
+        if (isB64(b64) && b64.length <= 40000) return { b64: b64, overW: dw > PHOTO_W + 0.5, overH: dh > PHOTO_W + 0.5 };
+    }
+    throw new Error('too big');
+}
+function refresh() {
+    if (!img) return;
+    const r = framePhoto(img, +$('zoom').value / 100, +$('px').value / 100, +$('py').value / 100);
+    pending = r.b64;
+    $('xRow').hidden = !r.overW; $('yRow').hidden = !r.overH;
+    $('preview').src = 'data:image/jpeg;base64,' + pending;
+}
+['zoom', 'px', 'py'].forEach(id => $(id).addEventListener('input', () => { try { refresh(); } catch (e) {} }));
+
+['file', 'cam'].forEach(id => {
+    const inp = $(id);
+    inp.addEventListener('click', () => { inp.value = ''; });
+    inp.addEventListener('change', async () => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        try {
+            img = await loadImageFile(f);
+            $('zoom').value = 0; $('px').value = 50; $('py').value = 20;
+            refresh(); $('framing').hidden = false; $('photoMsg').hidden = true; $('saveBtn').disabled = false;
+        } catch (e) { say($('photoMsg'), "That photo didn't work. Please try a different one. A picture taken with a phone's camera works best.", 'bad'); }
+    });
+});
+
+$('saveBtn').addEventListener('click', async () => {
+    if (!chosen || !pending) return;
+    const b = $('saveBtn'); b.disabled = true; say($('photoMsg'), 'Saving…', 'info');
+    try {
+        const r = await post({ action: 'addMemberPhoto', forMember: chosen.number, photo: pending });
+        if (!r.success) { say($('photoMsg'), explain(r), 'bad'); b.disabled = false; if (r.error === 'has_photo') members = members.filter(m => m.number !== chosen.number); return; }
+        members = members.filter(m => m.number !== chosen.number);
+        $('doneTitle').textContent = 'Photo saved for ' + r.name;
+        $('donePhoto').src = 'data:image/jpeg;base64,' + pending;
+        $('stepPhoto').hidden = true; $('stepDone').hidden = false; window.scrollTo(0, 0);
+    } catch (err) { say($('photoMsg'), "We couldn't reach the server. Please check your connection and try again.", 'bad'); b.disabled = false; }
+});
+$('againBtn').addEventListener('click', () => { chosen = null; $('search').value = ''; $('stepDone').hidden = true; $('stepPick').hidden = false; drawList(); });
+
+async function load() {
+    try {
+        const r = await post({ action: 'listMembersWithoutPhoto' });
+        if (r && r.error === 'not_signed_in') { window.location.href = 'landing.html'; return; }
+        if (!r || !r.success) { $('list').textContent = ''; say($('listMsg'), explain(r), 'bad'); return; }
+        members = r.members || []; drawList();
+    } catch (err) { $('list').textContent = ''; say($('listMsg'), 'We couldn’t load the list. Please check your connection and reload the page.', 'bad'); }
+}
+window.addEventListener('DOMContentLoaded', () => {
+    if (!Session.read()) { window.location.href = 'landing.html'; return; }
+    load();
+});
+</script>
+</body>
+</html>

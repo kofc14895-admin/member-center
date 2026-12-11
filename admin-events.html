@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Manage Events — St. Luke Knights of Columbus Member Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Lora:wght@400;500;600&family=Lato:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary:#1E3A8A; --primary-light:#2563EB; --secondary:#C5A572; --secondary-light:#D4B583; --accent:#B91C1C;
+    --light-bg:#F9FAFB; --text-dark:#1F2937; --text-medium:#6B7280; --shadow:rgba(30,58,138,0.15);
+    --green:#15803D; --green-bg:#F0FDF4; --amber:#B45309; --amber-bg:#FFFBEB; --red-bg:#FEF2F2;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { max-width:100%; overflow-x:hidden; }
+body { font-family:'Lora',serif; color:var(--text-dark); background:var(--light-bg); min-height:100vh; }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--primary-light); outline-offset:2px; }
+.brandbar { background:white; box-shadow:0 2px 4px rgba(0,0,0,0.1); border-bottom:3px solid var(--primary); padding:0.9rem 0; }
+.brandbar .inner { max-width:980px; margin:0 auto; padding:0 1.5rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+.logo { font-family:'Crimson Pro',serif; color:var(--primary); line-height:1.2; text-decoration:none; }
+.logo-main { display:block; font-size:1.05rem; font-weight:700; }
+.logo-sub { display:block; font-size:0.72rem; font-family:'Lato',sans-serif; color:var(--text-medium); }
+.back { font-family:'Lato',sans-serif; font-size:0.9rem; color:var(--primary); font-weight:600; }
+
+.page { max-width:980px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+h1 { font-family:'Crimson Pro',serif; font-size:1.9rem; color:var(--primary); }
+.sub { font-family:'Lato',sans-serif; color:var(--text-medium); margin-top:0.4rem; line-height:1.5; max-width:680px; }
+.card { background:white; border-radius:16px; padding:1.6rem; box-shadow:0 4px 15px var(--shadow); margin-top:1.6rem; }
+.card h2 { font-family:'Crimson Pro',serif; font-size:1.4rem; color:var(--primary); margin-bottom:0.9rem; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:1.6rem; }
+@media (max-width:760px){ .grid { grid-template-columns:1fr; } .page { padding:1.4rem 1rem 2.5rem; } }
+
+label.fl { font-family:'Lato',sans-serif; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-medium); display:block; margin:0.9rem 0 0.35rem; }
+input[type=text], input[type=url], input[type=date], input[type=number] {
+    width:100%; font-family:'Lora',serif; font-size:1rem; padding:0.65rem 0.8rem; border:1.5px solid #D1D5DB; border-radius:10px; background:#fff;
+}
+input:focus { border-color:var(--primary-light); }
+.hint { font-family:'Lato',sans-serif; font-size:0.82rem; color:var(--text-medium); margin-top:0.3rem; line-height:1.4; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+.choice { display:flex; gap:1.2rem; flex-wrap:wrap; font-family:'Lato',sans-serif; margin-top:0.2rem; }
+.choice label { display:flex; gap:0.45rem; align-items:center; cursor:pointer; font-size:0.98rem; }
+.choice input { width:18px; height:18px; accent-color:var(--primary); }
+.check { display:flex; gap:0.7rem; align-items:flex-start; margin-top:1rem; font-family:'Lato',sans-serif; font-size:0.95rem; line-height:1.4; cursor:pointer; }
+.check input { width:20px; height:20px; margin-top:0.1rem; accent-color:var(--primary); flex-shrink:0; }
+
+.pick { display:block; width:100%; margin-top:0.2rem; padding:1.1rem; border:2px dashed #9CA3AF; border-radius:12px; background:#F9FAFB; cursor:pointer;
+        text-align:center; font-family:'Lato',sans-serif; color:var(--text-medium); }
+.pick:hover { border-color:var(--primary-light); color:var(--primary); }
+.pick input { position:absolute; opacity:0; width:1px; height:1px; }
+
+.frame { position:relative; aspect-ratio:16/9; background:#0E2456; border-radius:12px; overflow:hidden; margin-top:0.4rem; }
+.frame canvas { width:100%; height:100%; display:block; touch-action:none; }
+.frame.photo canvas { cursor:grab; }
+.frame.poster canvas { cursor:default; }
+.frame .empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:1rem;
+                color:#B9C3D6; font-family:'Lato',sans-serif; font-size:0.92rem; }
+.cap-preview { font-family:'Lato',sans-serif; font-weight:700; color:var(--primary); margin-top:0.55rem; min-height:1.4em; }
+
+.btn { padding:0.8rem 1.4rem; border-radius:50px; border:none; cursor:pointer; background:var(--secondary); color:white;
+       font-family:'Lato',sans-serif; font-weight:700; font-size:1rem; transition:all .2s; }
+.btn:hover { background:var(--secondary-light); }
+.btn:disabled { opacity:0.6; cursor:default; }
+.btn.ghost { background:#fff; color:var(--primary); border:1.5px solid var(--primary); }
+.btn.ghost:hover { background:#EFF6FF; }
+.btn.small { padding:0.4rem 0.9rem; font-size:0.85rem; }
+.btn.danger { background:var(--accent); }
+.btn.danger:hover { background:#991B1B; }
+.actions { display:flex; gap:0.7rem; flex-wrap:wrap; margin-top:1.2rem; align-items:center; }
+
+.msg { display:none; margin-top:1rem; padding:0.85rem 1rem; border-radius:10px; font-family:'Lato',sans-serif; font-size:0.92rem; line-height:1.45; }
+.msg.show { display:block; }
+.msg.ok { background:var(--green-bg); color:#166534; }
+.msg.bad { background:var(--red-bg); color:#991B1B; }
+.msg.info { background:#EFF6FF; color:#1E3A8A; }
+
+.list { display:grid; gap:0.9rem; }
+.item { display:grid; grid-template-columns:150px 1fr; gap:1rem; padding:0.9rem; border:1.5px solid #E5E7EB; border-radius:12px; background:#fff; }
+@media (max-width:600px){ .item { grid-template-columns:1fr; } }
+.thumb { position:relative; aspect-ratio:16/9; background:#0E2456; border-radius:8px; overflow:hidden; }
+.thumb img { width:100%; height:100%; display:block; }
+.thumb.photo img { object-fit:cover; } .thumb.poster img { object-fit:contain; }
+.thumb .none { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Lato',sans-serif; font-size:0.78rem; color:#B9C3D6; padding:0.4rem; }
+.item h3 { font-family:'Lato',sans-serif; font-size:1.02rem; color:var(--text-dark); }
+.meta { font-family:'Lato',sans-serif; font-size:0.85rem; color:var(--text-medium); margin-top:0.25rem; line-height:1.5; }
+.chip { display:inline-block; font-family:'Lato',sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; padding:0.18rem 0.55rem; border-radius:20px; margin-right:0.4rem; }
+.chip.live { background:var(--green-bg); color:#166534; } .chip.hidden { background:#F3F4F6; color:#4B5563; }
+.chip.sched { background:var(--amber-bg); color:var(--amber); } .chip.expired { background:var(--red-bg); color:#991B1B; }
+.item .btns { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.7rem; }
+.editbox { margin-top:0.8rem; padding-top:0.8rem; border-top:1px dashed #E5E7EB; display:none; }
+.editbox.open { display:block; }
+.editbox label.fl:first-child { margin-top:0; }
+.council-footer { text-align:center; margin-top:2.5rem; font-family:'Lato',sans-serif; font-size:0.78rem; color:var(--text-medium); }
+.sr { position:absolute; left:-9999px; }
+
+input[type=text], input[type=url], input[type=date], select, textarea { min-height:48px; font-size:1.05rem; width:100%; font-family:'Lora',serif; padding:0.65rem 0.8rem; border:1.5px solid #D1D5DB; border-radius:10px; background:#fff; }
+textarea { min-height:96px; resize:vertical; line-height:1.4; }
+.btn { min-height:48px; }
+.btn.small { min-height:44px; }
+.ev { padding:0.9rem 1rem; border:1.5px solid #E5E7EB; border-radius:12px; background:#fff; }
+.ev h3 { font-family:'Lato',sans-serif; font-size:1.05rem; color:var(--text-dark); }
+.ev .when { font-family:'Lato',sans-serif; font-size:0.9rem; color:var(--primary); font-weight:700; }
+.ev.off { background:#F9FAFB; opacity:0.85; }
+.chip.pub { background:#EFF6FF; color:#1E3A8A; }
+.filters { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
+.filters select { width:auto; min-width:220px; }
+</style>
+<script src="config.js"></script>
+<script src="session.js"></script>
+</head>
+<body>
+<div class="brandbar"><div class="inner">
+    <a href="home.html" class="logo"><span class="logo-main">ST. LUKE KNIGHTS OF COLUMBUS</span><span class="logo-sub">Member Center &middot; Council 14895</span></a>
+    <a class="back" href="admin.html">&larr; Admin tools</a>
+</div></div>
+
+<div class="page">
+    <h1>Manage events</h1>
+    <p class="sub">The council's Activity List. Changes appear on the calendar and the home page within a minute or two. Nothing is ever deleted: hide an event to take it off the calendar, or archive it when it is over.</p>
+
+    <div class="card">
+        <h2 id="formTitle">Add an event</h2>
+        <div class="grid">
+            <div>
+                <label class="fl" for="activity">Event name (required)</label>
+                <input type="text" id="activity" maxlength="120" placeholder="e.g. Fish Fry">
+                <label class="fl" for="date">Date (required)</label>
+                <input type="date" id="date">
+                <div class="hint" id="dateWords">The calendar shows the date written out, for example <b>Sunday, August 16, 2026</b>. The month is filled in for you.</div>
+                <label class="fl" for="type">Type</label>
+                <select id="type"></select>
+                <div class="hint">Council is for council business such as meetings and officer events.</div>
+                <label class="fl" for="leader">Leader</label>
+                <input type="text" id="leader" maxlength="120" placeholder="e.g. Jeff O'Brien">
+            </div>
+            <div>
+                <label class="fl" for="description">Description</label>
+                <textarea id="description" maxlength="700" placeholder="A sentence or two about the event"></textarea>
+                <label class="fl" for="ways">Ways to help</label>
+                <textarea id="ways" maxlength="700" placeholder="Set up tables; Serve food; Clean up"></textarea>
+                <div class="hint">Separate each way to help with a semicolon.</div>
+                <label class="fl" for="signup">Sign-up link (optional)</label>
+                <input type="text" id="signup" placeholder="https://">
+                <label class="check"><input type="checkbox" id="pub" checked> Show on the public website</label>
+                <label class="fl" for="status">Status</label>
+                <select id="status"><option>Published</option><option>Hidden</option><option>Archived</option></select>
+            </div>
+        </div>
+        <div class="actions">
+            <button class="btn" id="saveBtn" type="button">Add event</button>
+            <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+        </div>
+        <div class="msg" id="formMsg" role="status"></div>
+        <label class="check" id="dupBox" hidden><input type="checkbox" id="dupOk"> <span id="dupText"></span></label>
+    </div>
+
+    <div class="card">
+        <h2>The Activity List</h2>
+        <div class="filters">
+            <label class="fl" for="show" style="margin:0">Show</label>
+            <select id="show"><option value="upcoming">Upcoming</option><option value="past">Past</option><option value="off">Hidden and archived</option><option value="all">Everything</option></select>
+        </div>
+        <div class="msg info show" id="listMsg">Loading&hellip;</div>
+        <div class="list" id="list"></div>
+    </div>
+</div>
+<p class="council-footer">St. Luke Knights of Columbus, Council 14895</p>
+
+<script>
+const ENDPOINT = KOC_CONFIG.endpoint;
+const $ = id => document.getElementById(id);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let items = [], editing = null;   // editing = the list item being edited, or null when adding
+
+function say(el, text, kind) { el.className = 'msg show ' + (kind || 'info'); el.textContent = text; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function words(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return ''; const y = +m[1], mo = +m[2], d = +m[3]; return DAYS[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()] + ', ' + MONTHS[mo - 1] + ' ' + d + ', ' + y; }
+function todayIso() { const t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+
+async function post(params) {
+    const s = Session.read();
+    const res = await fetch(ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ token: Session.token(), actor: s ? s.memberNumber : '', memberName: s ? s.firstName : '' }, params))
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const out = await res.json();
+    if (out && out.success) { try { localStorage.setItem('mcAdminEvents', 'on'); } catch (e) {} }   // shows the menu tab on this device
+    return out;
+}
+function explain(r) {
+    if (r && r.error === 'not_allowed') return "You don't have permission to manage events. Ask the Data Administrator to add your email to the 'Events editor email' row on the Assumptions tab.";
+    if (r && r.error === 'not_signed_in') return 'Your sign-in has expired. Please sign in again.';
+    return (r && (r.message || r.error)) || 'Something went wrong. Please try again.';
+}
+
+$('date').addEventListener('input', () => {
+    const w = words($('date').value);
+    $('dateWords').innerHTML = w ? 'It will show as <b>' + esc(w) + '</b>.' : 'The calendar shows the date written out, for example <b>Sunday, August 16, 2026</b>. The month is filled in for you.';
+});
+
+function formValues() {
+    return { activity: $('activity').value.trim(), date: $('date').value, type: $('type').value, leader: $('leader').value.trim(), description: $('description').value.trim(),
+             waysToHelp: $('ways').value.trim(), signupLink: $('signup').value.trim(), publicSite: $('pub').checked ? 'Yes' : 'No', status: $('status').value };
+}
+function resetForm() {
+    editing = null; ['activity', 'date', 'leader', 'description', 'ways', 'signup'].forEach(id => $(id).value = '');
+    $('type').value = ''; $('pub').checked = true; $('status').value = 'Published'; $('dupBox').hidden = true; $('dupOk').checked = false;
+    $('formTitle').textContent = 'Add an event'; $('saveBtn').textContent = 'Add event'; $('formMsg').className = 'msg'; $('dateWords').dispatchEvent(new Event('input'));
+}
+$('clearBtn').addEventListener('click', resetForm);
+
+$('saveBtn').addEventListener('click', async () => {
+    const f = formValues();
+    if (!f.activity) { say($('formMsg'), 'Please enter the event name.', 'bad'); return; }
+    if (!f.date) { say($('formMsg'), 'Please choose the date.', 'bad'); return; }
+    const b = $('saveBtn'); b.disabled = true; say($('formMsg'), 'Saving…', 'info');
+    try {
+        const extra = editing ? { row: editing.row, expectActivity: editing.activity, expectDate: editing.iso } : {};
+        const r = await post(Object.assign({ action: 'saveActivity', confirmDuplicate: $('dupOk').checked }, f, extra));
+        if (!r.success) {
+            if (r.error === 'possible_duplicate') { $('dupText').textContent = r.message; $('dupBox').hidden = false; }
+            say($('formMsg'), explain(r), 'bad'); b.disabled = false; return;
+        }
+        const was = editing; resetForm();
+        say($('formMsg'), (was ? 'Saved. ' : 'Added. ') + 'The calendar updates within a minute or two.', 'ok');
+        await loadList();
+    } catch (err) { say($('formMsg'), err.message || 'Something went wrong. Please try again.', 'bad'); }
+    b.disabled = false;
+});
+
+function visible(it) {
+    const mode = $('show').value, today = todayIso(), off = it.status !== 'Published';
+    if (mode === 'all') return true;
+    if (mode === 'off') return off;
+    if (off) return false;
+    return mode === 'past' ? (it.iso && it.iso < today) : !(it.iso && it.iso < today);
+}
+function render() {
+    const rows = items.filter(visible).sort((a, b) => ($('show').value === 'past' ? (b.iso || '').localeCompare(a.iso || '') : (a.iso || '').localeCompare(b.iso || '')));
+    $('list').innerHTML = rows.map(it => {
+        const off = it.status !== 'Published';
+        const chips = (it.type ? '<span class="chip pub">' + esc(it.type) + '</span> ' : '') +
+            (off ? '<span class="chip ' + (it.status === 'Hidden' ? 'hidden' : 'expired') + '">' + esc(it.status) + '</span> ' : '<span class="chip live">Published</span> ') +
+            (/^(y|yes|true)$/i.test(it.publicSite) ? '<span class="chip pub">Public site</span>' : '');
+        return '<div class="ev' + (off ? ' off' : '') + '"><div class="when">' + esc(it.date) + '</div><h3>' + esc(it.activity) + '</h3><div class="meta">' + chips +
+            (it.leader ? '<br>Leader: ' + esc(it.leader) : '') + '</div><div class="btns">' +
+            '<button class="btn small ghost" data-act="edit" data-row="' + it.row + '">Edit</button>' +
+            (it.status === 'Published' ? '<button class="btn small ghost" data-act="Hidden" data-row="' + it.row + '">Hide</button>' : '<button class="btn small ghost" data-act="Published" data-row="' + it.row + '">Show</button>') +
+            (it.status !== 'Archived' ? '<button class="btn small ghost" data-act="Archived" data-row="' + it.row + '">Archive</button>' : '') +
+            '</div><div class="msg" id="m' + it.row + '"></div></div>';
+    }).join('');
+    $('listMsg').className = rows.length ? 'msg' : 'msg info show';
+    if (!rows.length) $('listMsg').textContent = 'Nothing to show here.';
+}
+$('show').addEventListener('change', render);
+
+async function loadList() {
+    try {
+        const r = await post({ action: 'listActivities' });
+        if (!r.success) { say($('listMsg'), explain(r), 'bad'); return; }
+        items = r.activities || [];
+        if (!$('type').options.length) $('type').innerHTML = '<option value="">(none)</option>' + (r.types || []).map(t => '<option>' + esc(t) + '</option>').join('');
+        render();
+    } catch (e) { say($('listMsg'), "Couldn't reach the activity list. Please try again in a moment.", 'bad'); }
+}
+
+$('list').addEventListener('click', async ev => {
+    const b = ev.target.closest('button[data-act]'); if (!b) return;
+    const it = items.find(x => String(x.row) === b.dataset.row); if (!it) return;
+    const note = $('m' + it.row);
+    if (b.dataset.act === 'edit') {
+        editing = it;
+        $('activity').value = it.activity; $('date').value = it.iso; $('type').value = it.type; $('leader').value = it.leader;
+        $('description').value = it.description; $('ways').value = it.waysToHelp; $('signup').value = it.signupLink;
+        $('pub').checked = /^(y|yes|true)$/i.test(it.publicSite); $('status').value = it.status;
+        $('formTitle').textContent = 'Edit event'; $('saveBtn').textContent = 'Save changes'; $('dateWords').dispatchEvent(new Event('input'));
+        window.scrollTo({ top: 0, behavior: 'smooth' }); $('activity').focus(); return;
+    }
+    b.disabled = true; say(note, 'Saving…', 'info');
+    try {
+        const r = await post({ action: 'setActivityStatus', row: it.row, expectActivity: it.activity, expectDate: it.iso, status: b.dataset.act });
+        if (!r.success) { say(note, explain(r), 'bad'); b.disabled = false; return; }
+        await loadList();
+    } catch (err) { say(note, err.message || 'Something went wrong.', 'bad'); b.disabled = false; }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+    if (!Session.read()) { window.location.href = 'landing.html'; return; }
+    loadList();
+});
+</script>
+</body>
+</html>

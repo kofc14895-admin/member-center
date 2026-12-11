@@ -41,37 +41,34 @@
 })();
 
 /*
- * Website Photos / Website Reports quick-links
- * --------------------------------------------
- * Adds "Website Photos" and "Website Reports" tabs to the top menu for the people who manage
- * the public website:
+ * Admin quick-link
+ * ----------------
+ * One "Admin" tab in the top menu opens the Admin tools page (admin.html), which has a card for each tool the
+ * member may use. The tab shows for:
  *  - a Data Administrator who has admin tools switched on (?admin=on), or
- *  - anyone for whom that page has already worked once on this device (the page sets the
- *    "mcSitePhotos" / "mcSiteReports" flag), so listed editors who are not administrators can
- *    find it too. The Apps Script still decides who may actually save.
+ *  - anyone on a device where the Admin page has already shown them at least one tool ("mcAdminConsole" is "on"),
+ *    so an editor who is not an administrator can find it once they have the address.
+ * The Apps Script decides who may actually use each tool.
  */
 (function () {
-    var LINKS = [
-        { href: 'website-photos.html',  label: 'Website Photos',  flag: 'mcSitePhotos' },
-        { href: 'website-reports.html', label: 'Website Reports', flag: 'mcSiteReports' }
-    ];
+    var HREF = 'admin.html';
+    function flagged() {
+        try { return localStorage.getItem('mcAdminConsole') === 'on'; } catch (e) { return false; }
+    }
     function show() {
         try {
             if (typeof Session === 'undefined' || !Session.read()) return;
             var ul = document.querySelector('nav ul');
             if (!ul) return;
-            var admin = Session.adminTools();
-            LINKS.forEach(function (l) {
-                if (!(admin || localStorage.getItem(l.flag) === 'on')) return;
-                if (ul.querySelector('a[href="' + l.href + '"]')) return;
-                var li = document.createElement('li');
-                var a = document.createElement('a');
-                a.href = l.href;
-                a.className = 'navlink preserve-member';
-                a.textContent = l.label;
-                li.appendChild(a);
-                ul.appendChild(li);
-            });
+            if (!(Session.adminTools() || flagged())) return;
+            if (ul.querySelector('a[href="' + HREF + '"]')) return;
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = HREF;
+            a.className = 'navlink preserve-member';
+            a.textContent = 'Admin';
+            li.appendChild(a);
+            ul.appendChild(li);
         } catch (e) { /* the menu simply stays as it is */ }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);

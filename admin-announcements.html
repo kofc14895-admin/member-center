@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Manage announcements — St. Luke Knights of Columbus Member Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Lora:wght@400;500;600&family=Lato:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary:#1E3A8A; --primary-light:#2563EB; --secondary:#C5A572; --secondary-light:#D4B583; --accent:#B91C1C;
+    --light-bg:#F9FAFB; --text-dark:#1F2937; --text-medium:#6B7280; --shadow:rgba(30,58,138,0.15);
+    --green:#15803D; --green-bg:#F0FDF4; --amber:#B45309; --amber-bg:#FFFBEB; --red-bg:#FEF2F2;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { max-width:100%; overflow-x:hidden; }
+body { font-family:'Lora',serif; color:var(--text-dark); background:var(--light-bg); min-height:100vh; }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--primary-light); outline-offset:2px; }
+.brandbar { background:white; box-shadow:0 2px 4px rgba(0,0,0,0.1); border-bottom:3px solid var(--primary); padding:0.9rem 0; }
+.brandbar .inner { max-width:760px; margin:0 auto; padding:0 1.5rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+.logo { font-family:'Crimson Pro',serif; color:var(--primary); line-height:1.2; text-decoration:none; }
+.logo-main { display:block; font-size:1.05rem; font-weight:700; }
+.logo-sub { display:block; font-size:0.72rem; font-family:'Lato',sans-serif; color:var(--text-medium); }
+.back { font-family:'Lato',sans-serif; font-size:0.9rem; color:var(--primary); font-weight:600; }
+.page { max-width:760px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+@media (max-width:640px){ .page { padding:1.4rem 1rem 2.5rem; } }
+h1 { font-family:'Crimson Pro',serif; font-size:1.9rem; color:var(--primary); }
+.sub { font-family:'Lato',sans-serif; color:var(--text-medium); margin-top:0.4rem; line-height:1.5; }
+.card { background:white; border-radius:16px; padding:1.5rem; box-shadow:0 4px 15px var(--shadow); margin-top:1.5rem; }
+.card h2 { font-family:'Crimson Pro',serif; font-size:1.4rem; color:var(--primary); margin-bottom:0.6rem; }
+label.fl { font-family:'Lato',sans-serif; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-medium); display:block; margin:1rem 0 0.35rem; }
+textarea, input[type=text], input[type=url], input[type=date], select { width:100%; font-family:'Lora',serif; font-size:1rem; padding:0.65rem 0.8rem; border:1.5px solid #D1D5DB; border-radius:10px; background:#fff; }
+textarea { min-height:110px; resize:vertical; line-height:1.45; }
+.hint { font-family:'Lato',sans-serif; font-size:0.82rem; color:var(--text-medium); margin-top:0.3rem; line-height:1.4; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+@media (max-width:520px){ .row2 { grid-template-columns:1fr; } }
+.check { display:flex; gap:0.7rem; align-items:flex-start; margin-top:1rem; font-family:'Lato',sans-serif; font-size:0.95rem; line-height:1.4; cursor:pointer; }
+.check input { width:22px; height:22px; margin-top:0.05rem; accent-color:var(--primary); flex-shrink:0; }
+.btn { padding:0.8rem 1.4rem; min-height:44px; border-radius:50px; border:none; cursor:pointer; background:var(--secondary); color:white; font-family:'Lato',sans-serif; font-weight:700; font-size:1rem; }
+.btn:hover { background:var(--secondary-light); }
+.btn:disabled { opacity:0.6; cursor:default; }
+.btn.ghost { background:#fff; color:var(--primary); border:1.5px solid var(--primary); }
+.btn.danger { background:var(--accent); }
+.btn.small { padding:0.5rem 1rem; min-height:40px; font-size:0.9rem; }
+.actions { display:flex; gap:0.7rem; flex-wrap:wrap; margin-top:1.2rem; align-items:center; }
+.msg { margin-top:1rem; padding:0.85rem 1rem; border-radius:10px; font-family:'Lato',sans-serif; font-size:0.95rem; line-height:1.45; }
+.msg.ok { background:var(--green-bg); color:#166534; }
+.msg.bad { background:var(--red-bg); color:#991B1B; }
+.msg.info { background:#EFF6FF; color:#1E3A8A; }
+.dup { margin-top:1rem; padding:0.85rem 1rem; border-radius:10px; background:var(--amber-bg); font-family:'Lato',sans-serif; line-height:1.45; }
+.filters { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.8rem; }
+.filters button { font-family:'Lato',sans-serif; font-size:0.9rem; font-weight:600; padding:0.5rem 0.9rem; min-height:40px; border-radius:50px; border:1.5px solid #D1D5DB; background:#fff; cursor:pointer; color:var(--text-dark); }
+.filters button[aria-pressed=true] { border-color:var(--primary); background:#EFF6FF; color:var(--primary); }
+.item { padding:1rem 0; border-top:1px solid #E5E7EB; }
+.item .m { font-family:'Lora',serif; line-height:1.45; }
+.chips { display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.5rem; }
+.chip { font-family:'Lato',sans-serif; font-size:0.78rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:50px; background:#E5E7EB; color:#374151; }
+.chip.live { background:#DCFCE7; color:#166534; }
+.chip.soon { background:#DBEAFE; color:#1E40AF; }
+.chip.public { background:#FEF3C7; color:#92400E; }
+.chip.bad { background:#FEE2E2; color:#991B1B; }
+.item .buttons { display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.7rem; }
+.empty { font-family:'Lato',sans-serif; color:var(--text-medium); padding:0.8rem 0; }
+</style>
+<script src="config.js"></script>
+<script src="session.js"></script>
+</head>
+<body>
+<div class="brandbar"><div class="inner">
+    <a href="home.html" class="logo"><span class="logo-main">ST. LUKE KNIGHTS OF COLUMBUS</span><span class="logo-sub">Member Center &middot; Council 14895</span></a>
+    <a class="back" href="admin.html">&larr; Admin tools</a>
+</div></div>
+
+<div class="page">
+    <h1>Manage announcements</h1>
+    <p class="sub">What members see in the banner on their Profile page and on the News page. The Profile page shows the two newest that are current. Nothing is deleted: <b>Stop showing</b> ends an announcement, and you can bring it back later.</p>
+
+    <div class="card">
+        <h2 id="formTitle">Post an announcement</h2>
+        <label class="fl" for="message">What do you want to say?</label>
+        <textarea id="message" maxlength="300" placeholder="Example: Please join us Saturday at 8 AM to set up for the pancake breakfast."></textarea>
+        <div class="hint" id="count">300 letters left.</div>
+
+        <label class="fl" for="type">What kind is it?</label>
+        <select id="type">
+            <option value="Notice">Notice</option>
+            <option value="Event">Event</option>
+            <option value="Need">We need you (a Can help button)</option>
+            <option value="Prayer">Prayer request</option>
+        </select>
+
+        <label class="fl" for="link" id="linkLabel">Link (optional)</label>
+        <input type="text" id="link" autocomplete="off" inputmode="url">
+        <div class="hint" id="linkHint">A full web address starting with https:// adds a Learn more button.</div>
+
+        <div class="row2">
+            <div><label class="fl" for="from">First day shown</label><input type="date" id="from"></div>
+            <div><label class="fl" for="thru">Last day shown (optional)</label><input type="date" id="thru"></div>
+        </div>
+        <div class="hint">Leave the last day empty to keep showing it until you stop it.</div>
+
+        <label class="check"><input type="checkbox" id="pub"> <span><b>Also show on the public website.</b> Anyone on the internet can read it, not only members.</span></label>
+
+        <div id="dupBox" class="dup" hidden>
+            <span id="dupText"></span>
+            <label class="check"><input type="checkbox" id="dupOk"> <span>Yes, post it anyway.</span></label>
+        </div>
+
+        <div class="actions">
+            <button class="btn" id="saveBtn" type="button">Post announcement</button>
+            <button class="btn ghost" id="clearBtn" type="button">Clear the form</button>
+        </div>
+        <div id="formMsg" class="msg" hidden></div>
+    </div>
+
+    <div class="card">
+        <h2>Announcements</h2>
+        <div class="filters" id="filters" role="group" aria-label="Which announcements to show"></div>
+        <div id="list"><div class="empty">Loading&hellip;</div></div>
+        <div id="listMsg" class="msg" hidden></div>
+    </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const FILTERS = [['live', 'Showing now'], ['scheduled', 'Coming up'], ['ended', 'Ended'], ['all', 'Everything']];
+let items = [], editing = null, today = '', maxMessage = 300, filter = 'live';
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function say(box, text, kind) { box.hidden = false; box.className = 'msg ' + (kind || 'info'); box.textContent = text; }
+function todayIso() { const t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+function words(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+async function post(params) {
+    const s = Session.read();
+    const res = await fetch(KOC_CONFIG.endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ token: Session.token(), actor: s ? s.memberNumber : '', memberName: s ? s.firstName : '' }, params))
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+}
+function explain(r) {
+    if (r && r.error === 'not_allowed') return "You don't have permission to manage announcements. Ask the Data Administrator to give you access.";
+    if (r && r.error === 'not_signed_in') return 'Your sign-in has expired. Please sign in again.';
+    return (r && (r.message || r.error)) || 'Something went wrong. Please try again.';
+}
+
+function updateLinkHelp() {
+    const need = $('type').value === 'Need';
+    $('linkLabel').textContent = need ? 'Send the replies to (optional)' : 'Link (optional)';
+    $('linkHint').textContent = need
+        ? 'The email address that gets the replies when someone taps the Can help button. Leave it empty to send them to the Data Administrator.'
+        : 'A full web address starting with https:// adds a Learn more button.';
+    $('link').placeholder = need ? 'name@example.com' : 'https://';
+}
+function updateCount() { const left = maxMessage - $('message').value.length; $('count').textContent = left + ' letters left.'; }
+$('type').addEventListener('change', updateLinkHelp);
+$('message').addEventListener('input', updateCount);
+
+function formValues() {
+    return { message: $('message').value.trim(), type: $('type').value, link: $('link').value.trim(), showFrom: $('from').value, showThrough: $('thru').value, publicSite: $('pub').checked ? 'Yes' : 'No' };
+}
+function resetForm() {
+    editing = null; $('message').value = ''; $('type').value = 'Notice'; $('link').value = ''; $('from').value = today || todayIso(); $('thru').value = ''; $('pub').checked = false;
+    $('dupBox').hidden = true; $('dupOk').checked = false; $('formTitle').textContent = 'Post an announcement'; $('saveBtn').textContent = 'Post announcement';
+    $('formMsg').hidden = true; updateLinkHelp(); updateCount();
+}
+$('clearBtn').addEventListener('click', resetForm);
+
+function loadIntoForm(it, again) {
+    editing = it;
+    $('message').value = it.message; $('type').value = it.type || 'Notice'; $('link').value = it.link; $('pub').checked = it.publicSite === 'Yes';
+    $('from').value = again ? (today || todayIso()) : it.showFrom; $('thru').value = again ? '' : it.showThrough;
+    $('dupBox').hidden = true; $('dupOk').checked = false;
+    $('formTitle').textContent = again ? 'Show this announcement again' : 'Change this announcement';
+    $('saveBtn').textContent = again ? 'Show it again' : 'Save changes';
+    updateLinkHelp(); updateCount(); $('formMsg').hidden = true;
+    $('formTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('saveBtn').addEventListener('click', async () => {
+    const f = formValues();
+    if (!f.message) { say($('formMsg'), 'Please type the announcement.', 'bad'); return; }
+    if (f.showFrom && f.showThrough && f.showThrough < f.showFrom) { say($('formMsg'), 'The last day cannot be before the first day.', 'bad'); return; }
+    const b = $('saveBtn'); b.disabled = true; say($('formMsg'), 'Saving…', 'info');
+    try {
+        const extra = editing ? { row: editing.row, expectMessage: editing.message } : {};
+        const r = await post(Object.assign({ action: 'saveAnnouncement', confirmDuplicate: $('dupOk').checked }, f, extra));
+        if (!r.success) {
+            if (r.error === 'possible_duplicate') { $('dupText').textContent = r.message; $('dupBox').hidden = false; }
+            say($('formMsg'), explain(r), 'bad'); b.disabled = false; return;
+        }
+        const was = editing; resetForm();
+        say($('formMsg'), (was ? 'Saved. ' : 'Posted. ') + 'Members see it within a minute or two.', 'ok');
+        await loadList();
+    } catch (err) { say($('formMsg'), err.message || 'Something went wrong. Please try again.', 'bad'); }
+    b.disabled = false;
+});
+
+function chipsFor(it) {
+    const c = el('div', 'chips');
+    if (it.state === 'live') c.appendChild(el('span', 'chip live', it.showThrough ? 'Showing until ' + words(it.showThrough) : 'Showing now'));
+    else if (it.state === 'scheduled') c.appendChild(el('span', 'chip soon', 'Starts ' + words(it.showFrom)));
+    else if (it.state === 'ended') c.appendChild(el('span', 'chip', 'Ended ' + words(it.showThrough)));
+    else c.appendChild(el('span', 'chip bad', 'A date is not readable: not showing. Edit to fix it.'));
+    c.appendChild(el('span', 'chip', it.type === 'Need' ? 'We need you' : (it.type || 'Notice')));
+    if (it.publicSite === 'Yes') c.appendChild(el('span', 'chip public', 'Public website'));
+    return c;
+}
+
+function drawFilters() {
+    const box = $('filters'); box.textContent = '';
+    FILTERS.forEach(([key, label]) => {
+        const b = el('button', '', label); b.type = 'button'; b.setAttribute('aria-pressed', String(filter === key));
+        b.addEventListener('click', () => { filter = key; drawFilters(); drawList(); });
+        box.appendChild(b);
+    });
+}
+
+function drawList() {
+    const box = $('list'); box.textContent = '';
+    const shown = items.filter(it => filter === 'all' || it.state === filter || (filter === 'ended' && it.state === 'unreadable'));
+    if (!shown.length) { box.appendChild(el('div', 'empty', filter === 'live' ? 'Nothing is showing right now.' : 'Nothing here.')); return; }
+    shown.forEach(it => {
+        const row = el('div', 'item');
+        row.appendChild(el('div', 'm', it.message));
+        row.appendChild(chipsFor(it));
+        const bt = el('div', 'buttons');
+        const edit = el('button', 'btn ghost small', 'Change'); edit.type = 'button'; edit.addEventListener('click', () => loadIntoForm(it, false));
+        bt.appendChild(edit);
+        if (it.state === 'ended') {
+            const again = el('button', 'btn ghost small', 'Show again'); again.type = 'button'; again.addEventListener('click', () => loadIntoForm(it, true)); bt.appendChild(again);
+        } else {
+            const stop = el('button', 'btn danger small', 'Stop showing'); stop.type = 'button'; stop.addEventListener('click', () => askStop(it, row, stop)); bt.appendChild(stop);
+        }
+        row.appendChild(bt);
+        box.appendChild(row);
+    });
+}
+
+function askStop(it, row, stopBtn) {
+    if (row.querySelector('.stopAsk')) return;
+    const ask = el('div', 'dup stopAsk');
+    ask.appendChild(el('div', '', 'Stop showing this announcement? Members will no longer see it. You can show it again later.'));
+    const bt = el('div', 'buttons');
+    const yes = el('button', 'btn danger small', 'Yes, stop showing'); yes.type = 'button';
+    const no = el('button', 'btn ghost small', 'Cancel'); no.type = 'button';
+    no.addEventListener('click', () => ask.remove());
+    yes.addEventListener('click', async () => {
+        yes.disabled = true; no.disabled = true;
+        try {
+            const r = await post({ action: 'stopAnnouncement', row: it.row, expectMessage: it.message });
+            if (!r.success) { say($('listMsg'), explain(r), 'bad'); await loadList(); return; }
+            say($('listMsg'), 'Stopped. Members no longer see it.', 'ok');
+            await loadList();
+        } catch (err) { say($('listMsg'), err.message || 'Something went wrong. Please try again.', 'bad'); }
+    });
+    bt.appendChild(yes); bt.appendChild(no); ask.appendChild(bt); row.appendChild(ask);
+}
+
+async function loadList() {
+    try {
+        const r = await post({ action: 'listAnnouncements' });
+        if (r && r.error === 'not_signed_in') { window.location.href = 'landing.html'; return; }
+        if (!r || !r.success) { $('list').textContent = ''; say($('listMsg'), explain(r), 'bad'); return; }
+        items = r.announcements || []; today = r.today || todayIso(); maxMessage = r.maxMessage || 300;
+        if (!$('from').value && !editing) $('from').value = today;
+        drawFilters(); drawList();
+    } catch (err) { $('list').textContent = ''; say($('listMsg'), 'We couldn’t load the announcements. Please check your connection and reload the page.', 'bad'); }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    if (!Session.read()) { window.location.href = 'landing.html'; return; }
+    resetForm();
+    drawFilters();
+    loadList();
+});
+</script>
+</body>
+</html>
