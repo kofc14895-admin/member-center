@@ -373,7 +373,7 @@ function applyMember(indexOrMember) {
     ribbon.textContent = cfg.ribbon;
     document.getElementById('cardName').textContent = name;
     document.getElementById('cardSince').textContent = m.memberSince || '—';
-    document.getElementById('cardMemberId').textContent = '#' + m.memberNumber;
+    document.getElementById('cardMemberId').textContent = MemberId.isPending(m.memberNumber) ? 'Number pending' : '#' + m.memberNumber;
     document.getElementById('cardDegree').textContent = councilDegree(m);
     document.getElementById('cardYos').textContent = (m.yrsSvc !== null && m.yrsSvc !== undefined) ? m.yrsSvc : '?';
     document.getElementById('cardDuesPaidTo').textContent = duesPaidToText(m);

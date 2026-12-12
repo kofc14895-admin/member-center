@@ -258,6 +258,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (MC_GUARDED_PAGES.indexOf(page) !== -1) Maintenance.guard();
 });
 
+/* A member whose real number has not come from the Supreme Council yet has a temporary nine-digit number above 999000000.
+   Show "Pending" instead of that number. (Same rule as isPendingNumber_ in backend/member-add-addon.gs.) */
+const MemberId = {
+    isPending(n) {
+        const s = String(n == null ? '' : n).trim().replace(/^0+/, '');
+        return /^\d{9}$/.test(s) && Number(s) > 999000000;
+    },
+    label(n) { return MemberId.isPending(n) ? 'Pending' : String(n == null ? '' : n); }
+};
+
 /* Avatar initials: first letter of the first name and of the last name. Suffixes and titles ("Jr", "III", "Dr") are skipped. */
 function mcInitials(name) {
     const skip = /^(jr|sr|ii|iii|iv|v|esq|md|phd|dr|mr|rev|fr|msgr|deacon|sir)$/i;

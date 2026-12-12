@@ -113,7 +113,7 @@ input[type=email], input[type=tel], select { width:100%; font-family:'Lora',seri
 
 <div class="page narrow">
     <h1>Add a new member</h1>
-    <p class="sub">For the Data Administrator. Enter what you have for the new Brother, check it on the next screen, and he is added to the membership list. He can then sign in with his email and the starting PIN.</p>
+    <p class="sub">For the Data Administrator. Enter what you have for the new Brother, check it on the next screen, and he is added to the membership list. He can then sign in with his email and the starting PIN. If his member number has not come from the Supreme Council yet, add him without it and give him the real number later.</p>
 
     <div class="msg info" id="noAccess">This page is for the Data Administrator. If you are the Data Administrator, turn on admin tools by adding <b>?admin=on</b> to the address, and sign in with your council email.</div>
 
@@ -124,6 +124,8 @@ input[type=email], input[type=tel], select { width:100%; font-family:'Lora',seri
         <label class="fl" for="memberNumber">Member number</label>
         <input type="text" id="memberNumber" inputmode="numeric" autocomplete="off" placeholder="Digits only">
         <div class="hint">The Knights of Columbus member number from the Supreme Council notice.</div>
+        <label class="check" for="noNumber"><input type="checkbox" id="noNumber"> <span>He does not have a member number yet. Add him with a temporary one.</span></label>
+        <div class="hint" id="noNumberHint" hidden>He can sign in and you can add his photo right away. His Profile and card will say "Pending". When the real number arrives, enter it under "Waiting for a member number" at the bottom of this page.</div>
         <label class="fl" for="email">Email</label>
         <input type="email" id="email" autocomplete="off" placeholder="name@example.com">
         <div class="hint">He signs in with this address. Leave it blank only if he has no email; he will not be able to sign in until one is added.</div>
@@ -157,6 +159,13 @@ input[type=email], input[type=tel], select { width:100%; font-family:'Lora',seri
             <button class="btn ghost" id="backBtn" type="button">Back</button>
         </div>
         <div class="msg" id="msg2" role="status"></div>
+    </div>
+
+    <div class="card" id="pendingCard" hidden>
+        <h2>Waiting for a member number</h2>
+        <p class="hint" style="margin-top:0">When the Supreme Council sends his real number, type it here. His photo and record stay with him. If he had chosen a PIN, it is cleared: he signs in with the starting PIN and chooses a new one.</p>
+        <div class="list" id="pendingList"></div>
+        <div class="msg" id="msgPending" role="status"></div>
     </div>
 
     <div class="card" id="done" hidden>
@@ -230,12 +239,14 @@ function fill(sel, values) {
 function dateText(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? (+m[2]) + '/' + (+m[3]) + '/' + m[1] : iso; }
 
 function readForm() {
-    return { fullName: $('fullName').value.trim(), memberNumber: $('memberNumber').value.trim(), email: $('email').value.trim(),
+    const pending = $('noNumber').checked;
+    return { fullName: $('fullName').value.trim(), memberNumber: pending ? '' : $('memberNumber').value.trim(), pending: pending, email: $('email').value.trim(),
              phone: $('phone').value.trim(), exemplificationDate: $('exempl').value };
 }
 function basicCheck(f) {
     if (!f.fullName || f.fullName.indexOf(' ') < 0 && f.fullName.indexOf(',') < 0) return 'Please enter the full name: first and last name.';
-    if (!/^\d{1,9}$/.test(f.memberNumber)) return 'The member number should be digits only.';
+    if (!f.pending && !/^\d{1,9}$/.test(f.memberNumber)) return 'The member number should be digits only.';
+    if (!f.pending && MemberId.isPending(f.memberNumber)) return 'That number is reserved for pending members. Please enter the real member number.';
     if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) return 'That email address does not look right.';
     if (f.phone && !(function(d){ d = d.replace(/\D/g, ''); return d.length === 10 || (d.length === 11 && d[0] === '1'); })(f.phone)) return 'The phone number should have 10 digits.';
     if (!f.exemplificationDate) return 'Please choose the exemplification date.';
@@ -244,10 +255,48 @@ function basicCheck(f) {
 }
 function summaryHtml(f) {
     const nm = [$('pFirst').value, $('pMiddle').value, $('pLast').value, $('pSuffix').value].map(s => s.trim()).filter(Boolean).join(' ');
-    return '<b>' + esc(nm) + '</b>, member number <b>' + esc(f.memberNumber) + '</b><br>' +
+    return '<b>' + esc(nm) + '</b>, ' + (f.pending ? '<b>no member number yet</b> (a temporary number is assigned)' : 'member number <b>' + esc(f.memberNumber) + '</b>') + '<br>' +
         'Email: ' + (f.email ? esc(f.email) : '<i>none</i>') + ' &middot; Phone: ' + (f.phone ? esc(f.phone) : '<i>none</i>') + '<br>' +
         'First, Second and Third Degrees: <b>' + esc(dateText(f.exemplificationDate)) + '</b><br>' +
         'Status Active &middot; not in the member directory &middot; dues $0 (change later on the sheet if needed)';
+}
+
+function syncNoNumber() {
+    const on = $('noNumber').checked;
+    $('memberNumber').disabled = on; if (on) $('memberNumber').value = '';
+    $('noNumberHint').hidden = !on;
+}
+$('noNumber').addEventListener('change', syncNoNumber);
+
+async function loadPending() {
+    try {
+        const r = await post({ action: 'listPendingMembers' });
+        if (!r.success) return;
+        const list = r.members || [];
+        $('pendingCard').hidden = !list.length;
+        $('pendingList').innerHTML = list.map(m =>
+            '<div class="item" style="grid-template-columns:1fr"><div><h3>' + esc(m.name) + '</h3>' +
+            '<div class="meta">' + (m.email ? esc(m.email) : 'no email on file') + ' &middot; temporary number ' + esc(m.number) + '</div>' +
+            '<label class="fl" for="num_' + esc(m.number) + '">Real member number</label>' +
+            '<input type="text" inputmode="numeric" autocomplete="off" id="num_' + esc(m.number) + '" placeholder="Digits only">' +
+            '<div class="btns"><button class="btn small assignBtn" type="button" data-old="' + esc(m.number) + '" data-name="' + esc(m.name) + '">Assign number</button></div></div></div>'
+        ).join('');
+        document.querySelectorAll('.assignBtn').forEach(b => b.addEventListener('click', () => assign(b)));
+    } catch (e) { /* the list is a convenience; the rest of the page still works */ }
+}
+async function assign(btn) {
+    const old = btn.dataset.old, name = btn.dataset.name, box = $('num_' + old), num = box.value.trim();
+    const m = $('msgPending');
+    if (!/^\d{1,9}$/.test(num)) { say(m, 'The member number should be digits only.', 'bad'); return; }
+    if (MemberId.isPending(num)) { say(m, 'That number is reserved for pending members. Please enter the real member number.', 'bad'); return; }
+    if (!window.confirm('Make ' + name + ' member number ' + num + '?\n\nIf he has chosen a PIN, it will be cleared. He will sign in with the starting PIN and choose a new one.')) return;
+    btn.disabled = true; say(m, 'Saving…', 'info');
+    try {
+        const r = await post({ action: 'assignMemberNumber', pendingNumber: old, newNumber: num });
+        if (!r.success) { say(m, explain(r), 'bad'); btn.disabled = false; return; }
+        say(m, r.name + ' is now member ' + r.newNumber + '.' + (r.pinReset ? ' His PIN was cleared: tell him to sign in with the starting PIN and choose a new one.' : '') + (r.photoMoved ? ' His photo stayed with him.' : ''), 'ok');
+        loadPending();
+    } catch (err) { say(m, err.message || 'Something went wrong. Please try again.', 'bad'); btn.disabled = false; }
 }
 
 $('reviewBtn').addEventListener('click', () => {
@@ -274,14 +323,18 @@ $('addBtn').addEventListener('click', async () => {
             say($('msg2'), explain(r), 'bad'); btn.disabled = false; return;
         }
         $('step2').hidden = true; $('done').hidden = false;
-        let t = r.name + ' is now member ' + r.memberNumber + '. He can sign in with his email and the starting PIN.';
+        let t = r.pending
+            ? r.name + ' was added with a temporary number. He can sign in with his email and the starting PIN. Add his photo under Profile photos; when his real number arrives, enter it on this page.'
+            : r.name + ' is now member ' + r.memberNumber + '. He can sign in with his email and the starting PIN.';
         if (r.formulaProblems && r.formulaProblems.length) t += ' Please look at row ' + r.row + ' on the sheet: these columns show an error: ' + r.formulaProblems.join(', ') + '.';
         $('doneMsg').textContent = t;
+        loadPending();
     } catch (err) { say($('msg2'), err.message || 'Something went wrong. Please try again.', 'bad'); }
     btn.disabled = false;
 });
 $('againBtn').addEventListener('click', () => {
     ['fullName', 'memberNumber', 'email', 'phone', 'exempl'].forEach(id => $(id).value = '');
+    $('noNumber').checked = false; syncNoNumber();
     $('done').hidden = true; $('step1').hidden = false; $('msg1').className = 'msg';
 });
 
@@ -292,6 +345,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         const r = await post({ action: 'getNewMemberOptions' });
         if (r.success) { fill($('mType'), r.memberTypes || []); fill($('mClass'), r.memberClasses || []); }
         else say($('msg1'), explain(r), 'bad');
+        loadPending();
     } catch (e) { say($('msg1'), "Couldn't reach the member list. Please try again in a moment.", 'bad'); }
 });
 </script>

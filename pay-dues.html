@@ -159,7 +159,7 @@ nav a.navlink, nav a.signout { white-space:nowrap; }
         <div class="who">
             Paying for
             <strong id="memberName">Daniel R. Fitzgerald</strong>
-            Member #<span id="memberId">0142</span>
+            <span id="memberPrefix">Member #</span><span id="memberId">0142</span>
         </div>
         <div class="owed">
             <div class="label">Amount Owed</div>
@@ -214,7 +214,9 @@ function applyMember(idxOrMember) {
     const m = (idxOrMember !== null && typeof idxOrMember === 'object') ? idxOrMember : null;
     if (!m) return;
     document.getElementById('memberName').textContent = fullName(m);
-    document.getElementById('memberId').textContent = m.memberNumber;
+    const idPending = MemberId.isPending(m.memberNumber);
+    document.getElementById('memberPrefix').textContent = idPending ? 'Member number ' : 'Member #';
+    document.getElementById('memberId').textContent = idPending ? 'pending' : m.memberNumber;
 
     const owedRaw = (m.outstandingDues === null || m.outstandingDues === undefined) ? '' : String(m.outstandingDues);
     const owed = parseFloat(owedRaw.replace(/[^0-9.\-]/g, ''));

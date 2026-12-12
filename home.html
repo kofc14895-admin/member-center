@@ -310,7 +310,7 @@ nav a.navlink, nav a.signout { white-space:nowrap; }
             <button type="button" class="photo-slot" id="photoSlot" aria-label="Change my photo"></button>
             <div class="rolodex-id">
                 <div class="rolodex-name" id="rxName">Daniel R. Fitzgerald</div>
-                <div class="rolodex-meta">Member #<span id="rxId">0142</span></div>
+                <div class="rolodex-meta"><span id="rxPrefix">Member #</span><span id="rxId">0142</span></div>
                 <div class="rolodex-positions" id="rxPositions" style="display:none;"></div>
             </div>
             <span class="rolodex-badge tone-good" id="rxBadge">Core Member</span>
@@ -523,7 +523,9 @@ function applyMember(indexOrMember) {
 
     document.getElementById('greetingLine').textContent = 'Welcome back, ' + casualFirstName(m);
     document.getElementById('rxName').textContent = name;
-    document.getElementById('rxId').textContent = m.memberNumber;
+    const rxPending = MemberId.isPending(m.memberNumber);
+    document.getElementById('rxPrefix').textContent = rxPending ? 'Member number ' : 'Member #';
+    document.getElementById('rxId').textContent = rxPending ? 'pending' : m.memberNumber;
     ensurePhotoFor(m.memberNumber);
     renderPhotoUI();
 
